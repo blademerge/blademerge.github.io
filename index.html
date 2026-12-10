@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BladeMerge: Kingdom Raid</title>
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <style>
+    :root {
+      --bg: #0b0918;
+      --card: #15112b;
+      --border: #f59e0b;
+      --gold: #fde047;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --accent: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #241748 0%, var(--bg) 62%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 56px; }
+    .hero {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .banner { width: 100%; display: block; height: auto; }
+    .hero-body { padding: 26px 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .icon { width: 88px; height: 88px; border-radius: 18px; border: 2px solid var(--gold); flex-shrink: 0; }
+    h1 { font-size: 1.85rem; color: var(--gold); letter-spacing: 0.4px; }
+    .sub { color: var(--muted); margin-top: 6px; font-size: 0.98rem; }
+    .links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1.5px solid var(--border);
+      background: #1f1742;
+      color: var(--gold);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: #2c205c; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 24px; }
+    .box {
+      background: rgba(21, 17, 43, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .box h2 { font-size: 1.05rem; color: var(--gold); margin-bottom: 6px; }
+    .box p { font-size: 0.92rem; color: var(--muted); }
+    footer { text-align: center; margin-top: 34px; color: #94a3b8; font-size: 0.88rem; }
+    footer a { color: var(--gold); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <img class="banner" src="assets/feature.png" alt="BladeMerge: Kingdom Raid" />
+      <div class="hero-body">
+        <img class="icon" src="assets/icon.png" alt="BladeMerge: Kingdom Raid Icon" />
+        <div style="flex:1; min-width: 240px;">
+          <h1>BladeMerge: Kingdom Raid</h1>
+          <p class="sub">32-bit Pixel Art Merge &amp; Kingdom Raid RPG — Eşyaları birleştir, rünlerle döv, ordunu kur ve 10 diyarı fethet!</p>
+          <div class="links">
+            <a class="btn" href="privacy-policy.html">Gizlilik Politikası / Privacy Policy</a>
+            <a class="btn" href="terms.html">Kullanım Koşulları / Terms</a>
+            <a class="btn" href="mailto:mhmtkara1461@gmail.com">İletişim / Support</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="box">
+        <h2>Birleştir &amp; Anında Savaş</h2>
+        <p>Savaş sırasında bile 5×4 ocak tahtasında silah, zırh, kalkan ve rünleri birleştirerek kahramanını güçlendir.</p>
+      </div>
+      <div class="box">
+        <h2>10 Diyar • 54 Bölge</h2>
+        <p>Goblin Ormanı'ndan Ejderha Volkanı'na, Sonsuz Kule ve Hazine Baskını modlarıyla epik boss savaşlarına katıl.</p>
+      </div>
+      <div class="box">
+        <h2>Demirci Kasaları &amp; 1000x</h2>
+        <p>Mitik eşyalar, Kadim Dede 1000x çarpan şelalesi ve kahraman/ordu yükseltmeleriyle krallığa hükmet.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2026 BladeMerge: Kingdom Raid (<code>com.blademerge.kingdomraid</code>) • <a href="mailto:mhmtkara1461@gmail.com">mhmtkara1461@gmail.com</a></p>
+    </footer>
+  </div>
+</body>
+</html>
