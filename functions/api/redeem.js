@@ -3,6 +3,8 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Accept",
 };
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_SEC = 600;
 
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -15,6 +17,43 @@ function jsonResponse(payload, status = 200) {
   });
 }
 
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function isRateLimited(env, request, scope, limit, windowSec) {
+  try {
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const key = await sha256Hex(`${scope}:${ip}`);
+    const nowSec = Math.floor(Date.now() / 1000);
+    const row = await env.DB.prepare("SELECT count, window_start FROM rate_limits WHERE key = ?")
+      .bind(key)
+      .first();
+
+    if (!row || nowSec - Number(row.window_start) >= windowSec) {
+      await env.DB.prepare(
+        "INSERT INTO rate_limits (key, count, window_start) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = 1, window_start = excluded.window_start"
+      )
+        .bind(key, nowSec)
+        .run();
+      return false;
+    }
+
+    if (Number(row.count) >= limit) {
+      return true;
+    }
+
+    await env.DB.prepare("UPDATE rate_limits SET count = count + 1 WHERE key = ?").bind(key).run();
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
@@ -22,6 +61,13 @@ export async function onRequestOptions() {
 export async function onRequestPost({ request, env }) {
   if (!env || !env.DB) {
     return jsonResponse({ success: false, error: "Veritabanı bağlantısı (DB) yapılandırılmamış." }, 500);
+  }
+
+  if (await isRateLimited(env, request, "redeem", RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SEC)) {
+    return jsonResponse(
+      { success: false, error: "Çok fazla kod denemesi yaptın. Lütfen birkaç dakika sonra tekrar dene." },
+      429
+    );
   }
 
   let body;

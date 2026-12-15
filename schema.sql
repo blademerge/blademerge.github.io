@@ -11,3 +11,9 @@ CREATE TABLE IF NOT EXISTS registrations (
 
 CREATE INDEX IF NOT EXISTS idx_registrations_reward_code ON registrations(reward_code);
 CREATE INDEX IF NOT EXISTS idx_registrations_platform ON registrations(platform);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 0,
+  window_start INTEGER NOT NULL
+);
