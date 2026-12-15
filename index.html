@@ -3,64 +3,287 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BladeMerge: Kingdom Raid</title>
+  <title>BladeMerge: Kingdom Raid — Erken Kayıt &amp; Kurucu Ödülü</title>
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <style>
     :root {
-      --bg: #0b0918;
-      --card: #15112b;
+      --bg: #080b18;
+      --bg-deep: #0b0918;
+      --card: #131029;
+      --card-2: #1a1438;
       --border: #f59e0b;
+      --border-soft: rgba(168, 85, 247, 0.42);
       --gold: #fde047;
+      --gold-deep: #d97706;
       --text: #f1f5f9;
       --muted: #cbd5e1;
       --accent: #a855f7;
+      --accent-dark: #581c87;
+      --ok: #4ade80;
+      --err: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #241748 0%, var(--bg) 62%);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(168, 85, 247, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.14) 0%, transparent 35%),
+        linear-gradient(180deg, #0b1024 0%, var(--bg-deep) 100%);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
       min-height: 100vh;
     }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 56px; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 18px 14px 48px; }
+
     .hero {
       background: var(--card);
       border: 2px solid var(--border);
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
     }
-    .banner { width: 100%; display: block; height: auto; }
-    .hero-body { padding: 26px 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
-    .icon { width: 88px; height: 88px; border-radius: 18px; border: 2px solid var(--gold); flex-shrink: 0; }
-    h1 { font-size: 1.85rem; color: var(--gold); letter-spacing: 0.4px; }
-    .sub { color: var(--muted); margin-top: 6px; font-size: 0.98rem; }
-    .links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
-    .btn {
-      display: inline-block;
-      padding: 10px 18px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.92rem;
-      border: 1.5px solid var(--border);
-      background: #1f1742;
+    .banner { width: 100%; display: block; height: auto; max-height: 280px; object-fit: cover; }
+    .hero-body { padding: 20px 18px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .icon {
+      width: 76px; height: 76px; border-radius: 16px;
+      border: 2px solid var(--gold); flex-shrink: 0;
+      box-shadow: 0 0 22px rgba(253, 224, 71, 0.25);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2px;
+    }
+    .badge-play {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(253, 224, 71, 0.55);
       color: var(--gold);
-      transition: transform 0.15s ease, background 0.15s ease;
     }
-    .btn:hover { transform: translateY(-1px); background: #2c205c; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 24px; }
-    .box {
-      background: rgba(21, 17, 43, 0.9);
-      border: 1px solid rgba(168, 85, 247, 0.4);
+    .badge-live {
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      color: #e9d5ff;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      display: inline-block;
+    }
+    h1 { font-size: 1.55rem; color: var(--gold); letter-spacing: 0.3px; line-height: 1.2; }
+    .sub { color: var(--muted); margin-top: 6px; font-size: 0.94rem; }
+
+    .section-title {
+      margin: 26px 0 12px;
+      font-size: 1.15rem;
+      color: var(--gold);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .section-title span.tag {
+      font-size: 0.78rem; color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      padding: 3px 10px; border-radius: 999px;
+    }
+
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 680px) {
+      .rewards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .wrap { padding: 28px 20px 56px; }
+      h1 { font-size: 1.9rem; }
+      .icon { width: 88px; height: 88px; }
+    }
+    .reward-card {
+      background: linear-gradient(160deg, var(--card-2) 0%, var(--card) 100%);
+      border: 1.5px solid var(--border-soft);
       border-radius: 14px;
-      padding: 18px;
+      padding: 15px 12px;
+      text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .box h2 { font-size: 1.05rem; color: var(--gold); margin-bottom: 6px; }
-    .box p { font-size: 0.92rem; color: var(--muted); }
-    footer { text-align: center; margin-top: 34px; color: #94a3b8; font-size: 0.88rem; }
-    footer a { color: var(--gold); text-decoration: none; }
+    .reward-card:hover { transform: translateY(-2px); border-color: var(--border); }
+    .reward-icon { font-size: 1.75rem; line-height: 1.1; margin-bottom: 6px; }
+    .reward-name { font-weight: 800; color: var(--gold); font-size: 0.96rem; }
+    .reward-desc { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+
+    .reg-panel {
+      margin-top: 22px;
+      background: linear-gradient(180deg, #171233 0%, #100d24 100%);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    }
+    .reg-head { margin-bottom: 16px; }
+    .reg-head h2 { font-size: 1.25rem; color: var(--gold); }
+    .reg-head p { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+
+    .form-group { margin-bottom: 14px; }
+    label.field-label {
+      display: block; font-size: 0.86rem; font-weight: 700;
+      color: #fde68a; margin-bottom: 6px;
+    }
+    .hint { font-size: 0.79rem; color: #93c5fd; margin-top: 5px; }
+    input[type="email"], input[type="text"] {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(168, 85, 247, 0.55);
+      background: #090b18;
+      color: var(--text);
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="email"]:focus, input[type="text"]:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.15);
+    }
+
+    .platform-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .radio-card {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 12px; border-radius: 10px; cursor: pointer;
+      background: #0c0f22;
+      border: 1.5px solid rgba(168, 85, 247, 0.45);
+      font-weight: 700; font-size: 0.92rem; color: var(--muted);
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .radio-card input { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
+    .radio-card:has(input:checked) {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--gold);
+    }
+
+    .consent-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: rgba(11, 9, 24, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.83rem; color: var(--muted);
+      cursor: pointer;
+    }
+    .consent-row input { margin-top: 3px; accent-color: var(--gold); width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; }
+
+    /* Honeypot field hidden offscreen */
+    .hp-field {
+      position: absolute !important;
+      left: -9999px !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 18px;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      color: #0b0918;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .submit-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .form-error {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 10px 4px 4px;
+    }
+    .success-box h3 { color: var(--ok); font-size: 1.25rem; margin-bottom: 6px; }
+    .success-box p { color: var(--muted); font-size: 0.9rem; }
+    .code-frame {
+      margin: 16px auto;
+      padding: 16px 14px;
+      max-width: 380px;
+      background: #080b18;
+      border: 2px dashed var(--gold);
+      border-radius: 14px;
+      box-shadow: 0 0 28px rgba(253, 224, 71, 0.22);
+    }
+    .code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--gold);
+      word-break: break-all;
+    }
+    .copy-btn {
+      margin-top: 12px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold);
+      background: #22194a;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #302466; }
+    .usage-note {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: rgba(168, 85, 247, 0.14);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      font-size: 0.86rem;
+      color: #e9d5ff;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .box {
+      background: rgba(19, 16, 41, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.36);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .box h3 { font-size: 1.02rem; color: var(--gold); margin-bottom: 5px; }
+    .box p { font-size: 0.88rem; color: var(--muted); }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(168, 85, 247, 0.25);
+      color: #94a3b8;
+      font-size: 0.86rem;
+    }
+    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+    footer a { color: var(--gold); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -69,36 +292,229 @@
       <img class="banner" src="assets/feature.png" alt="BladeMerge: Kingdom Raid" />
       <div class="hero-body">
         <img class="icon" src="assets/icon.png" alt="BladeMerge: Kingdom Raid Icon" />
-        <div style="flex:1; min-width: 240px;">
+        <div style="flex:1; min-width: 230px;">
+          <div class="badges">
+            <span class="badge badge-play">📱 Yakında Google Play'de</span>
+            <span class="badge badge-live"><span class="pulse-dot"></span> <span id="liveCount">Kayıtlı Kurucu: —</span></span>
+          </div>
           <h1>BladeMerge: Kingdom Raid</h1>
           <p class="sub">32-bit Pixel Art Merge &amp; Kingdom Raid RPG — Eşyaları birleştir, rünlerle döv, ordunu kur ve 10 diyarı fethet!</p>
-          <div class="links">
-            <a class="btn" href="privacy-policy.html">Gizlilik Politikası / Privacy Policy</a>
-            <a class="btn" href="terms.html">Kullanım Koşulları / Terms</a>
-            <a class="btn" href="mailto:mhmtkara1461@gmail.com">İletişim / Support</a>
-          </div>
         </div>
       </div>
     </section>
 
-    <section class="grid">
+    <div class="section-title">
+      <span>🎁 Kurucu Ödülleri (Erken Kayıta Özel)</span>
+      <span class="tag">Her Hesapta 1 Kez</span>
+    </div>
+    <section class="rewards-grid">
+      <div class="reward-card">
+        <div class="reward-icon">💎</div>
+        <div class="reward-name">500 Elmas</div>
+        <div class="reward-desc">Atölye ve kasalarda anında kullan</div>
+      </div>
+      <div class="reward-card">
+        <div class="reward-icon">🧰</div>
+        <div class="reward-name">3x Demirci Kasası</div>
+        <div class="reward-desc">Ücretsiz rün çarkı kasa bileti</div>
+      </div>
+      <div class="reward-card">
+        <div class="reward-icon">⚔️</div>
+        <div class="reward-name">1x Garantili Epik Silah</div>
+        <div class="reward-desc">Rünlü &amp; Tavlı Lv4 Destansı silah</div>
+      </div>
+      <div class="reward-card">
+        <div class="reward-icon">👑</div>
+        <div class="reward-name">Özel Kurucu Rozeti</div>
+        <div class="reward-desc">Profilde kalıcı ★ KURUCU unvanı</div>
+      </div>
+    </section>
+
+    <section class="reg-panel" id="prereg">
+      <div id="formContainer">
+        <div class="reg-head">
+          <h2>🔥 Erken Kayıt Ol &amp; Kurucu Kodunu Anında Al</h2>
+          <p>Formu doldurduğun anda tek kullanımlık <strong>BM-XXXX-XXXX</strong> Kurucu Kodun ekranda oluşturulur.</p>
+        </div>
+
+        <form id="registerForm" novalidate>
+          <div class="form-group">
+            <label class="field-label" for="emailInput">E-posta Adresi *</label>
+            <input id="emailInput" name="email" type="email" required maxlength="160" placeholder="ornek@gmail.com" autocomplete="email" />
+            <div class="hint">💡 Google Play / Gmail adresini gir, kapalı teste öncelikli katıl.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Platform *</label>
+            <div class="platform-row">
+              <label class="radio-card">
+                <input type="radio" name="platform" value="android" checked />
+                <span>🤖 Android</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="platform" value="ios" />
+                <span>🍎 iOS</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="nicknameInput">Oyun İçi Takma Ad (İsteğe Bağlı)</label>
+            <input id="nicknameInput" name="nickname" type="text" maxlength="32" placeholder="Örn: DemirciKral" autocomplete="nickname" />
+          </div>
+
+          <input class="hp-field" type="text" name="website" id="websiteHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <div class="form-group">
+            <label class="consent-row" for="consentInput">
+              <input id="consentInput" name="consent" type="checkbox" required />
+              <span>E-posta adresimin yalnızca BladeMerge çıkış bildirimi, kapalı test daveti ve Kurucu Ödülü kodu gönderimi için kullanılmasını onaylıyorum. (<a href="privacy-policy.html" style="color: var(--gold);">Gizlilik Politikası</a>)</span>
+            </label>
+          </div>
+
+          <button class="submit-btn" id="submitBtn" type="submit">KURUCU KODUMU OLUŞTUR</button>
+          <div class="form-error" id="formError" role="alert"></div>
+        </form>
+      </div>
+
+      <div class="success-box" id="successBox">
+        <h3>★ Erken Kayıt Tamamlandı! ★</h3>
+        <p>Senin kişiye özel tek kullanımlık Kurucu Ödülü kodun hazır:</p>
+        <div class="code-frame">
+          <div class="code-value" id="generatedCode">BM-XXXX-XXXX</div>
+          <button type="button" class="copy-btn" id="copyCodeBtn">📋 Kodu Kopyala</button>
+        </div>
+        <div class="usage-note">
+          <strong>Oyunda Nasıl Kullanılır?</strong><br />
+          Oyunu aç → <strong>Ayarlar → Hediye Kodu &amp; Kurucu Ödülü</strong> bölümüne girip bu kodu yapıştır.
+        </div>
+      </div>
+    </section>
+
+    <section class="features-grid">
       <div class="box">
-        <h2>Birleştir &amp; Anında Savaş</h2>
+        <h3>Birleştir &amp; Anında Savaş</h3>
         <p>Savaş sırasında bile 5×4 ocak tahtasında silah, zırh, kalkan ve rünleri birleştirerek kahramanını güçlendir.</p>
       </div>
       <div class="box">
-        <h2>10 Diyar • 54 Bölge</h2>
+        <h3>10 Diyar • 54 Bölge</h3>
         <p>Goblin Ormanı'ndan Ejderha Volkanı'na, Sonsuz Kule ve Hazine Baskını modlarıyla epik boss savaşlarına katıl.</p>
       </div>
       <div class="box">
-        <h2>Demirci Kasaları &amp; 1000x</h2>
+        <h3>Demirci Kasaları &amp; 1000x</h3>
         <p>Mitik eşyalar, Kadim Dede 1000x çarpan şelalesi ve kahraman/ordu yükseltmeleriyle krallığa hükmet.</p>
       </div>
     </section>
 
     <footer>
+      <div class="footer-links">
+        <a href="privacy-policy.html">Gizlilik Politikası / Privacy Policy</a>
+        <a href="terms.html">Kullanım Koşulları / Terms</a>
+        <a href="mailto:mhmtkara1461@gmail.com">İletişim / Support</a>
+      </div>
       <p>© 2026 BladeMerge: Kingdom Raid (<code>com.blademerge.kingdomraid</code>) • <a href="mailto:mhmtkara1461@gmail.com">mhmtkara1461@gmail.com</a></p>
     </footer>
   </div>
+
+  <script>
+    (function () {
+      // Canlı Cloudflare Pages alan adınız:
+      const CLOUDFLARE_API_BASE = "https://blademerge-site.pages.dev";
+      const API_BASE = window.location.hostname.endsWith("github.io") ? CLOUDFLARE_API_BASE : "";
+
+      const liveCountEl = document.getElementById("liveCount");
+      const form = document.getElementById("registerForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const formError = document.getElementById("formError");
+      const formContainer = document.getElementById("formContainer");
+      const successBox = document.getElementById("successBox");
+      const generatedCodeEl = document.getElementById("generatedCode");
+      const copyCodeBtn = document.getElementById("copyCodeBtn");
+
+      function updateCounter(val) {
+        if (typeof val === "number" && !Number.isNaN(val)) {
+          liveCountEl.textContent = "Kayıtlı Kurucu: " + val.toLocaleString("tr-TR");
+        }
+      }
+
+      async function loadStats() {
+        try {
+          const res = await fetch(API_BASE + "/api/stats", { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          updateCounter(Number(data?.count));
+        } catch (_) {}
+      }
+
+      function showError(msg) {
+        formError.textContent = msg;
+        formError.style.display = "block";
+      }
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        formError.style.display = "none";
+
+        const email = document.getElementById("emailInput").value.trim();
+        const nickname = document.getElementById("nicknameInput").value.trim();
+        const website = document.getElementById("websiteHp").value;
+        const consent = document.getElementById("consentInput").checked;
+        const platformRadio = form.querySelector('input[name="platform"]:checked');
+        const platform = platformRadio ? platformRadio.value : "android";
+
+        if (!email) {
+          showError("Lütfen e-posta adresini gir.");
+          return;
+        }
+        if (!consent) {
+          showError("Devam etmek için onay kutusunu işaretlemelisin.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "KODUN OLUŞTURULUYOR...";
+
+        try {
+          const res = await fetch(API_BASE + "/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ email, platform, nickname, consent, website }),
+          });
+          const data = await res.json().catch(() => ({}));
+
+          if (!res.ok || !data?.success || !data?.code) {
+            showError(data?.error || "Kayıt tamamlanamadı, lütfen tekrar dene.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "KURUCU KODUMU OLUŞTUR";
+            return;
+          }
+
+          generatedCodeEl.textContent = data.code;
+          if (typeof data.count === "number") {
+            updateCounter(data.count);
+          }
+          formContainer.style.display = "none";
+          successBox.style.display = "block";
+        } catch (_) {
+          showError("Bağlantı hatası oluştu. Lütfen internetini kontrol edip tekrar dene.");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "KURUCU KODUMU OLUŞTUR";
+        }
+      });
+
+      copyCodeBtn.addEventListener("click", async function () {
+        const code = generatedCodeEl.textContent.trim();
+        try {
+          await navigator.clipboard.writeText(code);
+          copyCodeBtn.textContent = "✓ Kopyalandı!";
+          setTimeout(() => { copyCodeBtn.textContent = "📋 Kodu Kopyala"; }, 2200);
+        } catch (_) {
+          copyCodeBtn.textContent = "Kodu Seç & Kopyala";
+        }
+      });
+
+      loadStats();
+    })();
+  </script>
 </body>
 </html>
