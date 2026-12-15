@@ -70,6 +70,65 @@ async function isRateLimited(env, request, scope, limit, windowSec) {
   }
 }
 
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+async function sendFounderCodeEmail(env, { email, code, nickname, platform }) {
+  if (!env?.BREVO_API_KEY) return false;
+  const senderEmail = env.BREVO_SENDER_EMAIL || "mhmtkara1461@gmail.com";
+  const senderName = env.BREVO_SENDER_NAME || "BladeMerge: Kingdom Raid";
+  const safeNick = nickname ? escapeHtml(nickname) : "Kurucu Şövalye";
+  const safeCode = escapeHtml(code);
+  const platLabel = platform === "ios" ? "iOS" : "Android";
+
+  const htmlContent = `
+    <div style="font-family:Arial,sans-serif;background:#0b0918;color:#f1f5f9;padding:24px;border-radius:12px;max-width:560px;margin:0 auto;border:2px solid #f59e0b;">
+      <h2 style="color:#fde047;margin-top:0;">BladeMerge: Kingdom Raid — Kurucu Kodun Hazır!</h2>
+      <p>Merhaba <strong>${safeNick}</strong>,</p>
+      <p>Erken kaydın (${platLabel}) başarıyla alındı. Oyuna giriş yaptığında aşağıdaki tek kullanımlık Kurucu Kodunu kullanabilirsin:</p>
+      <div style="background:#15112b;border:2px dashed #fde047;border-radius:10px;padding:16px;text-align:center;margin:18px 0;">
+        <span style="font-family:monospace;font-size:24px;font-weight:bold;letter-spacing:2px;color:#fde047;">${safeCode}</span>
+      </div>
+      <p><strong>Kurucu Ödüllerin:</strong></p>
+      <ul>
+        <li>+500 Elmas (Rün Taşı)</li>
+        <li>3x Demirci Kasası Bileti</li>
+        <li>1x Garantili Epik Silah</li>
+        <li>★ Özel Kurucu Profil Rozeti</li>
+      </ul>
+      <p style="color:#cbd5e1;font-size:13px;"><strong>Oyunda Nasıl Kullanılır?</strong> Ayarlar → Hediye Kodu &amp; Kurucu Ödülü bölümüne kodu yapıştır.</p>
+    </div>
+  `;
+
+  try {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": env.BREVO_API_KEY,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+      signal: AbortSignal.timeout(6000),
+      body: JSON.stringify({
+        sender: { name: senderName, email: senderEmail },
+        to: [{ email }],
+        subject: `BladeMerge: Kingdom Raid Kurucu Kodun (${code})`,
+        htmlContent,
+        textContent: `Merhaba ${nickname || "Kurucu Şövalye"},\n\nBladeMerge: Kingdom Raid Kurucu Kodun: ${code}\nÖdüller: +500 Elmas, 3x Demirci Kasası, 1x Garantili Epik Silah, ★ Özel Kurucu Rozeti.\nOyunda Kullanım: Ayarlar -> Hediye Kodu & Kurucu Ödülü.\n`,
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 function generateFounderCode() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const bytes = new Uint8Array(8);
@@ -174,6 +233,7 @@ export async function onRequestPost({ request, env }) {
       return jsonResponse(request, { success: false, error: "Kod üretilemedi, lütfen tekrar dene." }, 500);
     }
 
+    const emailSent = await sendFounderCodeEmail(env, { email, code: createdCode, nickname, platform });
     const statsRow = await env.DB.prepare("SELECT COUNT(*) AS count FROM registrations").first();
     return jsonResponse(
       request,
@@ -181,6 +241,7 @@ export async function onRequestPost({ request, env }) {
         success: true,
         code: createdCode,
         count: Number(statsRow?.count ?? 0),
+        emailSent,
       },
       201
     );

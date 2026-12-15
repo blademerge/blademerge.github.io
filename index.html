@@ -257,6 +257,20 @@
       font-size: 0.86rem;
       color: #e9d5ff;
     }
+    .email-notice {
+      margin: 12px auto 0;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      font-size: 0.86rem;
+      color: #fde68a;
+    }
+    .email-notice .spam-warn {
+      margin-top: 5px;
+      color: #fed7aa;
+      font-size: 0.82rem;
+    }
 
     .features-grid {
       display: grid;
@@ -384,6 +398,10 @@
           <div class="code-value" id="generatedCode">BM-XXXX-XXXX</div>
           <button type="button" class="copy-btn" id="copyCodeBtn">📋 Kodu Kopyala</button>
         </div>
+        <div class="email-notice" id="emailNotice">
+          <div id="emailNoticeTitle"></div>
+          <div class="spam-warn" id="emailNoticeWarn"></div>
+        </div>
         <div class="usage-note">
           <strong>Oyunda Nasıl Kullanılır?</strong><br />
           Oyunu aç → <strong>Ayarlar → Hediye Kodu &amp; Kurucu Ödülü</strong> bölümüne girip bu kodu yapıştır.
@@ -430,6 +448,8 @@
       const successBox = document.getElementById("successBox");
       const generatedCodeEl = document.getElementById("generatedCode");
       const copyCodeBtn = document.getElementById("copyCodeBtn");
+      const emailNoticeTitle = document.getElementById("emailNoticeTitle");
+      const emailNoticeWarn = document.getElementById("emailNoticeWarn");
 
       function updateCounter(val) {
         if (typeof val === "number" && !Number.isNaN(val)) {
@@ -490,6 +510,13 @@
           }
 
           generatedCodeEl.textContent = data.code;
+          if (data.emailSent === true) {
+            emailNoticeTitle.textContent = "✉️ Kurucu Kodun " + email + " adresine de gönderildi!";
+            emailNoticeWarn.textContent = "⚠️ Uyarı: E-postayı gelen kutunda göremezsen lütfen Spam / Gereksiz veya Tanıtımlar klasörünü kontrol et.";
+          } else {
+            emailNoticeTitle.textContent = "✉️ Kurucu Kodun yukarıda oluşturuldu (kopyalayıp saklamayı unutma).";
+            emailNoticeWarn.textContent = "⚠️ E-posta teslimatı şu an gecikebilir; gelirse Spam / Gereksiz klasörünü de kontrol et.";
+          }
           if (typeof data.count === "number") {
             updateCounter(data.count);
           }
