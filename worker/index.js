@@ -5,6 +5,12 @@ const ALLOWED_ORIGINS = new Set([
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+\.blademerge-site\.pages\.dev$/;
 const WORKER_ORIGIN_RE = /^https:\/\/blademerge-api\.[a-z0-9-]+\.workers\.dev$/;
 
+const REQUIRED_CALENDAR_DAYS = 14;
+const REQUIRED_ACTIVE_DAYS = 8;
+const REQUIRED_MERGES = 15;
+const TESTER_CODE_RE = /^BM-[A-Z0-9]{4,8}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 function isAllowedOrigin(origin) {
   if (!origin) return false;
   return ALLOWED_ORIGINS.has(origin) || PREVIEW_ORIGIN_RE.test(origin) || WORKER_ORIGIN_RE.test(origin);
@@ -23,7 +29,7 @@ function corsHeadersFor(request, methods) {
 
 const OPEN_CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Accept",
 };
 
@@ -147,6 +153,66 @@ function generateFounderCode() {
   return `BM-${part1}-${part2}`;
 }
 
+function getUtcDateStr(date = new Date()) {
+  return date.toISOString().slice(0, 10);
+}
+
+function calcDaysElapsed(firstUtc, todayUtc) {
+  const t1 = Date.parse(`${firstUtc}T00:00:00Z`);
+  const t2 = Date.parse(`${todayUtc}T00:00:00Z`);
+  if (Number.isNaN(t1) || Number.isNaN(t2)) return 0;
+  return Math.max(0, Math.floor((t2 - t1) / 86400000));
+}
+
+function parseActiveDays(raw) {
+  try {
+    const arr = JSON.parse(raw || "[]");
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    for (const d of arr) {
+      if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+        seen.add(d);
+      }
+    }
+    return Array.from(seen).sort();
+  } catch {
+    return [];
+  }
+}
+
+function formatTesterStatus(row, todayUtc) {
+  const activeDays = parseActiveDays(row.active_days_json);
+  const daysElapsed = calcDaysElapsed(row.first_seen_utc, todayUtc);
+  const daysRemaining = Math.max(0, REQUIRED_CALENDAR_DAYS - daysElapsed);
+  const totalMerges = Number(row.total_merges ?? 0);
+  const sessionsCount = Number(row.sessions_count ?? 0);
+  const isCompleted =
+    Number(row.is_completed ?? 0) === 1 ||
+    (daysElapsed >= REQUIRED_CALENDAR_DAYS &&
+      activeDays.length >= REQUIRED_ACTIVE_DAYS &&
+      totalMerges >= REQUIRED_MERGES);
+
+  return {
+    found: true,
+    success: true,
+    tester_code: row.tester_code,
+    first_seen_utc: row.first_seen_utc,
+    last_seen_utc: row.last_seen_utc,
+    server_utc_date: todayUtc,
+    days_elapsed: daysElapsed,
+    days_remaining: daysRemaining,
+    required_days: REQUIRED_CALENDAR_DAYS,
+    active_days_count: activeDays.length,
+    required_active_days: REQUIRED_ACTIVE_DAYS,
+    total_merges: totalMerges,
+    required_merges: REQUIRED_MERGES,
+    sessions_count: sessionsCount,
+    is_completed: isCompleted,
+    reward_claimed: Number(row.reward_claimed ?? 0) === 1,
+    email_linked: Boolean(row.early_access_email),
+  };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -202,7 +268,7 @@ export default {
       }
 
       const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-      if (!email || email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      if (!email || email.length > 160 || !EMAIL_RE.test(email)) {
         return jsonRes({ success: false, error: "Lütfen geçerli bir e-posta adresi gir." }, 400, cors);
       }
 
@@ -306,6 +372,299 @@ export default {
         return jsonRes({ success: false, error: "Bu kod daha önce kullanılmış." }, 409, OPEN_CORS);
       } catch {
         return jsonRes({ success: false, error: "Kod doğrulama sırasında sunucu hatası oluştu." }, 500, OPEN_CORS);
+      }
+    }
+
+    if (path === "/api/checkin") {
+      if (method === "OPTIONS") return new Response(null, { status: 204, headers: OPEN_CORS });
+      if (method !== "POST") return jsonRes({ success: false, error: "Method not allowed" }, 405, OPEN_CORS);
+      if (!env || !env.DB) {
+        return jsonRes({ success: false, error: "Veritabanı bağlantısı (DB) yapılandırılmamış." }, 500, OPEN_CORS);
+      }
+      if (await isRateLimited(env, request, "checkin", 30, 600)) {
+        return jsonRes(
+          { success: false, error: "Çok sık kontrol isteği gönderildi." },
+          429,
+          OPEN_CORS
+        );
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonRes({ success: false, error: "Geçersiz JSON isteği." }, 400, OPEN_CORS);
+      }
+
+      const testerCode = typeof body?.tester_code === "string" ? body.tester_code.trim().toUpperCase() : "";
+      if (!TESTER_CODE_RE.test(testerCode)) {
+        return jsonRes({ success: false, error: "Geçersiz tester kodu formatı." }, 400, OPEN_CORS);
+      }
+
+      const events = body?.session_events && typeof body.session_events === "object" ? body.session_events : {};
+      const mergesDelta = Math.max(0, Math.min(500, Math.floor(Number(events.merges_delta ?? 0) || 0)));
+      const clientTotalMerges = Math.max(0, Math.min(1000000, Math.floor(Number(events.total_merges ?? 0) || 0)));
+      const sessionsDelta = Math.max(0, Math.min(10, Math.floor(Number(events.sessions_delta ?? 1) || 0)));
+      const appVersion = typeof body?.app_version === "string" ? body.app_version.trim().slice(0, 32) : "";
+      const todayUtc = getUtcDateStr();
+
+      try {
+        const existing = await env.DB.prepare("SELECT * FROM testers WHERE tester_code = ?")
+          .bind(testerCode)
+          .first();
+
+        if (!existing) {
+          const initialDays = JSON.stringify([todayUtc]);
+          const initMerges = Math.max(mergesDelta, clientTotalMerges);
+          const initSessions = Math.max(1, sessionsDelta);
+          await env.DB.prepare(
+            "INSERT INTO testers (tester_code, first_seen_utc, last_seen_utc, active_days_json, total_merges, sessions_count, app_version, is_completed, reward_claimed) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0)"
+          )
+            .bind(testerCode, todayUtc, todayUtc, initialDays, initMerges, initSessions, appVersion)
+            .run();
+
+          const freshRow = await env.DB.prepare("SELECT * FROM testers WHERE tester_code = ?")
+            .bind(testerCode)
+            .first();
+          return jsonRes(formatTesterStatus(freshRow, todayUtc), 200, OPEN_CORS);
+        }
+
+        const activeDays = parseActiveDays(existing.active_days_json);
+        if (!activeDays.includes(todayUtc)) {
+          activeDays.push(todayUtc);
+          activeDays.sort();
+        }
+        const nextMerges = Math.max(Number(existing.total_merges ?? 0) + mergesDelta, clientTotalMerges);
+        const nextSessions = Number(existing.sessions_count ?? 0) + sessionsDelta;
+        const daysElapsed = calcDaysElapsed(existing.first_seen_utc, todayUtc);
+        const nextCompleted =
+          Number(existing.is_completed ?? 0) === 1 ||
+          (daysElapsed >= REQUIRED_CALENDAR_DAYS &&
+            activeDays.length >= REQUIRED_ACTIVE_DAYS &&
+            nextMerges >= REQUIRED_MERGES)
+            ? 1
+            : 0;
+
+        await env.DB.prepare(
+          "UPDATE testers SET last_seen_utc = ?, active_days_json = ?, total_merges = ?, sessions_count = ?, app_version = ?, is_completed = ? WHERE tester_code = ?"
+        )
+          .bind(
+            todayUtc,
+            JSON.stringify(activeDays),
+            nextMerges,
+            nextSessions,
+            appVersion || existing.app_version || "",
+            nextCompleted,
+            testerCode
+          )
+          .run();
+
+        const updatedRow = await env.DB.prepare("SELECT * FROM testers WHERE tester_code = ?")
+          .bind(testerCode)
+          .first();
+        return jsonRes(formatTesterStatus(updatedRow, todayUtc), 200, OPEN_CORS);
+      } catch {
+        return jsonRes({ success: false, error: "Check-in sırasında sunucu hatası oluştu." }, 500, OPEN_CORS);
+      }
+    }
+
+    if (path === "/api/status") {
+      if (method === "OPTIONS") return new Response(null, { status: 204, headers: OPEN_CORS });
+      if (method !== "GET") return jsonRes({ success: false, error: "Method not allowed" }, 405, OPEN_CORS);
+      if (!env || !env.DB) {
+        return jsonRes({ success: false, error: "Veritabanı bağlantısı (DB) yapılandırılmamış." }, 500, OPEN_CORS);
+      }
+
+      const testerCode = (url.searchParams.get("code") || "").trim().toUpperCase();
+      if (!TESTER_CODE_RE.test(testerCode)) {
+        return jsonRes({ found: false, success: false, error: "Geçersiz tester kodu (Örn: BM-4829)." }, 400, OPEN_CORS);
+      }
+
+      try {
+        const row = await env.DB.prepare("SELECT * FROM testers WHERE tester_code = ?")
+          .bind(testerCode)
+          .first();
+        if (!row) {
+          return jsonRes(
+            { found: false, success: false, error: "Bu tester kodu henüz sunucuya giriş yapmamış." },
+            404,
+            OPEN_CORS
+          );
+        }
+        return jsonRes(formatTesterStatus(row, getUtcDateStr()), 200, OPEN_CORS);
+      } catch {
+        return jsonRes({ found: false, success: false, error: "Durum sorgulanırken hata oluştu." }, 500, OPEN_CORS);
+      }
+    }
+
+    if (path === "/api/link-email") {
+      if (method === "OPTIONS") return new Response(null, { status: 204, headers: OPEN_CORS });
+      if (method !== "POST") return jsonRes({ success: false, error: "Method not allowed" }, 405, OPEN_CORS);
+      if (!env || !env.DB) {
+        return jsonRes({ success: false, error: "Veritabanı bağlantısı (DB) yapılandırılmamış." }, 500, OPEN_CORS);
+      }
+      if (await isRateLimited(env, request, "link_email", 10, 600)) {
+        return jsonRes(
+          { success: false, error: "Çok fazla eşleştirme denemesi yaptın. Lütfen biraz bekle." },
+          429,
+          OPEN_CORS
+        );
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonRes({ success: false, error: "Geçersiz JSON isteği." }, 400, OPEN_CORS);
+      }
+
+      const testerCode = typeof body?.tester_code === "string" ? body.tester_code.trim().toUpperCase() : "";
+      const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+      if (!TESTER_CODE_RE.test(testerCode)) {
+        return jsonRes({ success: false, error: "Geçersiz tester kodu (Örn: BM-4829)." }, 400, OPEN_CORS);
+      }
+      if (!email || email.length > 160 || !EMAIL_RE.test(email)) {
+        return jsonRes({ success: false, error: "Lütfen geçerli bir e-posta adresi gir." }, 400, OPEN_CORS);
+      }
+
+      try {
+        const tester = await env.DB.prepare("SELECT tester_code FROM testers WHERE tester_code = ?")
+          .bind(testerCode)
+          .first();
+        if (!tester) {
+          return jsonRes(
+            { success: false, error: "Bu tester kodu henüz bulunamadı. Önce oyunu açıp internete bağlan." },
+            404,
+            OPEN_CORS
+          );
+        }
+
+        await env.DB.prepare("UPDATE testers SET early_access_email = ? WHERE tester_code = ?")
+          .bind(email, testerCode)
+          .run();
+
+        const reg = await env.DB.prepare("SELECT id FROM registrations WHERE email = ?").bind(email).first();
+        return jsonRes(
+          {
+            success: true,
+            linked: true,
+            tester_code: testerCode,
+            early_access_matched: Boolean(reg),
+          },
+          200,
+          OPEN_CORS
+        );
+      } catch {
+        return jsonRes({ success: false, error: "E-posta eşleştirme sırasında hata oluştu." }, 500, OPEN_CORS);
+      }
+    }
+
+    if (path === "/api/claim") {
+      if (method === "OPTIONS") return new Response(null, { status: 204, headers: OPEN_CORS });
+      if (method !== "POST") return jsonRes({ success: false, error: "Method not allowed" }, 405, OPEN_CORS);
+      if (!env || !env.DB) {
+        return jsonRes({ success: false, error: "Veritabanı bağlantısı (DB) yapılandırılmamış." }, 500, OPEN_CORS);
+      }
+      if (await isRateLimited(env, request, "claim", 10, 600)) {
+        return jsonRes({ success: false, error: "Çok fazla talep gönderildi. Lütfen biraz bekle." }, 429, OPEN_CORS);
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonRes({ success: false, error: "Geçersiz JSON isteği." }, 400, OPEN_CORS);
+      }
+
+      const testerCode = typeof body?.tester_code === "string" ? body.tester_code.trim().toUpperCase() : "";
+      if (!TESTER_CODE_RE.test(testerCode)) {
+        return jsonRes({ success: false, error: "Geçersiz tester kodu." }, 400, OPEN_CORS);
+      }
+
+      try {
+        const upd = await env.DB.prepare(
+          "UPDATE testers SET reward_claimed = 1, claimed_at = datetime('now') WHERE tester_code = ? AND is_completed = 1 AND reward_claimed = 0"
+        )
+          .bind(testerCode)
+          .run();
+
+        if ((upd?.meta?.changes ?? 0) === 1) {
+          return jsonRes(
+            {
+              success: true,
+              reward_claimed: true,
+              rewards: {
+                gems: 1000,
+                gold: 500,
+                chests: 5,
+                adTickets: 5,
+                legendaryWeaponLevel: 5,
+                founderTesterBadge: true,
+              },
+            },
+            200,
+            OPEN_CORS
+          );
+        }
+
+        const row = await env.DB.prepare("SELECT is_completed, reward_claimed FROM testers WHERE tester_code = ?")
+          .bind(testerCode)
+          .first();
+        if (!row) return jsonRes({ success: false, error: "Tester kodu bulunamadı." }, 404, OPEN_CORS);
+        if (Number(row.reward_claimed ?? 0) === 1) {
+          return jsonRes({ success: false, error: "Bu Kurucu Tester ödülü zaten teslim alındı." }, 409, OPEN_CORS);
+        }
+        return jsonRes({ success: false, error: "14 günlük Kurucu Tester şartları henüz tamamlanmadı." }, 403, OPEN_CORS);
+      } catch {
+        return jsonRes({ success: false, error: "Ödül teslimi sırasında sunucu hatası oluştu." }, 500, OPEN_CORS);
+      }
+    }
+
+    if (path === "/api/feedback") {
+      if (method === "OPTIONS") return new Response(null, { status: 204, headers: OPEN_CORS });
+      if (method !== "POST") return jsonRes({ success: false, error: "Method not allowed" }, 405, OPEN_CORS);
+      if (!env || !env.DB) {
+        return jsonRes({ success: false, error: "Veritabanı bağlantısı (DB) yapılandırılmamış." }, 500, OPEN_CORS);
+      }
+      if (await isRateLimited(env, request, "feedback", 8, 600)) {
+        return jsonRes(
+          { success: false, error: "Çok fazla geri bildirim gönderdin. Lütfen biraz sonra tekrar dene." },
+          429,
+          OPEN_CORS
+        );
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonRes({ success: false, error: "Geçersiz JSON isteği." }, 400, OPEN_CORS);
+      }
+
+      const rawCode = typeof body?.tester_code === "string" ? body.tester_code.trim().toUpperCase() : "";
+      const testerCode = rawCode && TESTER_CODE_RE.test(rawCode) ? rawCode : null;
+
+      const ALLOWED_CATS = new Set(["bug", "balance", "performance", "suggestion", "general"]);
+      const rawCat = typeof body?.category === "string" ? body.category.trim().toLowerCase() : "general";
+      const category = ALLOWED_CATS.has(rawCat) ? rawCat : "general";
+
+      const rawMsg = typeof body?.message === "string" ? body.message.trim() : "";
+      if (rawMsg.length < 5) {
+        return jsonRes({ success: false, error: "Lütfen en az 5 karakterlik bir mesaj yaz." }, 400, OPEN_CORS);
+      }
+      const message = rawMsg.slice(0, 1000);
+      const appVersion = typeof body?.app_version === "string" ? body.app_version.trim().slice(0, 32) : "";
+      const deviceInfo = typeof body?.device_info === "string" ? body.device_info.trim().slice(0, 120) : "";
+
+      try {
+        const res = await env.DB.prepare(
+          "INSERT INTO feedback (tester_code, category, message, app_version, device_info) VALUES (?, ?, ?, ?, ?)"
+        )
+          .bind(testerCode, category, message, appVersion, deviceInfo)
+          .run();
+        return jsonRes({ success: true, id: res?.meta?.last_row_id ?? null }, 201, OPEN_CORS);
+      } catch {
+        return jsonRes({ success: false, error: "Geri bildirim kaydedilirken sunucu hatası oluştu." }, 500, OPEN_CORS);
       }
     }
 

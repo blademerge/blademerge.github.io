@@ -287,6 +287,83 @@
     .box h3 { font-size: 1.02rem; color: var(--gold); margin-bottom: 5px; }
     .box p { font-size: 0.88rem; color: var(--muted); }
 
+    .beta-card {
+      margin-top: 20px;
+      background: linear-gradient(170deg, #1b133d 0%, #100d24 100%);
+      border: 2px solid #22c55e;
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+    .beta-card h2 { font-size: 1.2rem; color: var(--gold); margin-bottom: 6px; }
+    .beta-card > p { font-size: 0.89rem; color: var(--muted); margin-bottom: 14px; }
+    .step-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 680px) { .step-grid { grid-template-columns: 1fr 1fr; } }
+    .step-box {
+      background: rgba(8, 11, 24, 0.78);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .step-title { font-weight: 800; color: #fde68a; font-size: 0.94rem; }
+    .step-desc { font-size: 0.82rem; color: var(--muted); }
+    .step-warn { font-size: 0.78rem; color: #fed7aa; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); padding: 6px 8px; border-radius: 8px; }
+    .step-btn {
+      display: inline-block; text-align: center; text-decoration: none;
+      padding: 11px 14px; border-radius: 10px; font-weight: 800; font-size: 0.9rem;
+      border: 1.5px solid var(--gold); background: #261b54; color: var(--gold);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .step-btn:hover { transform: translateY(-1px); background: #342573; }
+    .step-btn.primary {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border-color: #86efac; color: #052e16;
+    }
+    .step-btn.primary:hover { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); }
+
+    .tracker-panel {
+      margin-top: 22px;
+      background: linear-gradient(180deg, #14122e 0%, #0d0b20 100%);
+      border: 1.5px solid rgba(168, 85, 247, 0.55);
+      border-radius: 18px;
+      padding: 20px 18px;
+    }
+    .tracker-panel h2 { font-size: 1.15rem; color: var(--gold); margin-bottom: 4px; }
+    .tracker-panel > p { font-size: 0.86rem; color: var(--muted); margin-bottom: 14px; }
+    .tracker-row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
+    @media (min-width: 680px) { .tracker-row { grid-template-columns: 1fr 1fr; } }
+    .tracker-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-sec {
+      flex: 1; min-width: 150px; padding: 11px 14px; border-radius: 10px; cursor: pointer;
+      font-weight: 800; font-size: 0.9rem; border: 1.5px solid var(--border);
+      background: #22194a; color: var(--gold);
+    }
+    .btn-sec:hover:not(:disabled) { background: #302466; }
+    .btn-sec:disabled { opacity: 0.6; cursor: not-allowed; }
+    .tracker-result {
+      display: none; margin-top: 14px; padding: 14px; border-radius: 12px;
+      background: #080b18; border: 1px solid rgba(253, 224, 71, 0.45);
+    }
+    .progress-bar-wrap {
+      width: 100%; height: 14px; border-radius: 999px;
+      background: #1a1738; border: 1px solid rgba(168, 85, 247, 0.45);
+      overflow: hidden; margin: 10px 0;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #a855f7 0%, #fde047 100%);
+      transition: width 0.3s ease;
+    }
+    .tracker-stats {
+      display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.84rem; color: var(--muted);
+    }
+    .tracker-pill {
+      padding: 4px 10px; border-radius: 999px; background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.4); color: #f1f5f9;
+    }
+    .tracker-msg { margin-top: 10px; font-size: 0.85rem; color: #fde68a; display: none; }
+
     footer {
       text-align: center;
       margin-top: 30px;
@@ -315,6 +392,30 @@
           <p class="sub">32-bit Pixel Art Merge &amp; Kingdom Raid RPG — Eşyaları birleştir, rünlerle döv, ordunu kur ve 10 diyarı fethet!</p>
         </div>
       </div>
+    </section>
+
+    <section class="beta-card" id="closedBeta">
+      <h2>🚀 Kapalı Teste Katıl &amp; Kurucu Rozeti Kazan</h2>
+      <p>14 gün boyunca oyunu silmeden düzenli giriş yap, en az 8 farklı gün oyna ve 15 birleştirme tamamla; kalıcı <strong>Kurucu Tester Rozeti</strong> + <strong>1.000 Elmas, 500 Altın, 5x Kasa, 5x Bilet &amp; Lv5 Efsanevi Silah</strong> kazan!</p>
+      <div class="step-grid">
+        <div class="step-box">
+          <div>
+            <div class="step-title">1. Adım: Google Test Grubuna Katıl</div>
+            <p class="step-desc">Kapalı test erişimi açmak için önce resmi test grubumuza katıl.</p>
+          </div>
+          <div class="step-warn">⚠️ Play Store ile <strong>aynı Gmail hesabını</strong> kullanın!</div>
+          <a class="step-btn" href="https://groups.google.com/g/blademergegametester" target="_blank" rel="noopener">👥 Google Test Grubuna Katıl</a>
+        </div>
+        <div class="step-box">
+          <div>
+            <div class="step-title">2. Adım: Play Store Testini Onayla &amp; İndir</div>
+            <p class="step-desc">Gruba katıldıktan sonra "Test kullanıcısı ol" butonuna basıp oyunu Google Play'den indir.</p>
+          </div>
+          <div class="step-warn">💡 Oyunu açınca <strong>Kurucu Görevi</strong> penceresinden <code>BM-XXXXXX</code> tester kodunu al.</div>
+          <a class="step-btn primary" href="https://play.google.com/apps/testing/com.blademerge.kingdomraid" target="_blank" rel="noopener">📱 Play Store Testini Onayla ve İndir</a>
+        </div>
+      </div>
+      <div class="step-warn" style="margin-top:12px;">⚠️ <strong>Önemli Bilgilendirme:</strong> Kapalı test süresince elde edilen oyun içi ilerlemeler tam sürüm çıkışında sıfırlanacaktır; ancak kazandığınız <strong>Kurucu Tester Rozeti ve ödül hakkı</strong> kalıcı olarak hesabınızda korunur.</div>
     </section>
 
     <div class="section-title">
@@ -404,7 +505,41 @@
         </div>
         <div class="usage-note">
           <strong>Oyunda Nasıl Kullanılır?</strong><br />
-          Oyunu aç → <strong>Ayarlar → Hediye Kodu &amp; Kurucu Ödülü</strong> bölümüne girip bu kodu yapıştır.
+          Oyunu aç → <strong>Ayarlar → Hediye Kodu &amp; Kurucu Ödülü</strong> bölümüne girip bu kodu yapıştır.<br />
+          <span style="color:var(--muted);font-size:0.86em;">Not: Bu kod erken kayıt hediye kodudur (<code>BM-XXXX-XXXX</code>). 14 günlük kapalı test ilerleme kodu (<code>BM-XXXXXX</code>) oyunun içindeki Kurucu Görevi ekranında otomatik oluşturulur.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="tracker-panel" id="betaStatus">
+      <h2>📊 14 Günlük Kurucu Görevi İlerleme Sorgula</h2>
+      <p>Oyun içindeki <strong>BM-XXXXXX</strong> tester kodunu girerek kalan gününü ve Kurucu Rozeti durumunu canlı sorgula; istersen erken erişim e-postanla eşleştir. <span style="color:var(--muted);font-size:0.9em;">(Erken kayıt <code>BM-XXXX-XXXX</code> kodları oyun içi Ayarlar → Hediye Kodu bölümünde kullanılır.)</span></p>
+      <div class="tracker-row">
+        <div>
+          <label class="field-label" for="testerCodeInput">Oyun İçi Tester Kodu</label>
+          <input id="testerCodeInput" type="text" maxlength="12" placeholder="Örn: BM-A7K9M2" />
+        </div>
+        <div>
+          <label class="field-label" for="linkEmailInput">Erken Erişim E-postası (Eşleştirme İçin)</label>
+          <input id="linkEmailInput" type="email" maxlength="160" placeholder="ornek@gmail.com" />
+        </div>
+      </div>
+      <div class="tracker-actions">
+        <button type="button" class="btn-sec" id="checkStatusBtn">🔍 İlerlememi Sorgula</button>
+        <button type="button" class="btn-sec" id="linkEmailBtn">🔗 E-postamı Eşleştir</button>
+      </div>
+      <div class="tracker-msg" id="trackerMsg"></div>
+      <div class="tracker-result" id="trackerResult">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong id="trackerBadgeStatus" style="color:var(--gold);">Durum: —</strong>
+          <span id="trackerDaysLeft" style="font-size:0.86rem;color:#93c5fd;"></span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="trackerBarFill"></div></div>
+        <div class="tracker-stats">
+          <span class="tracker-pill" id="statDays">Takvim: 0/14 Gün</span>
+          <span class="tracker-pill" id="statActive">Aktif Gün: 0/8</span>
+          <span class="tracker-pill" id="statMerges">Birleştirme: 0/15</span>
+          <span class="tracker-pill" id="statEmailLinked">E-posta: Bağlı Değil</span>
         </div>
       </div>
     </section>
@@ -537,6 +672,114 @@
           setTimeout(() => { copyCodeBtn.textContent = "📋 Kodu Kopyala"; }, 2200);
         } catch (_) {
           copyCodeBtn.textContent = "Kodu Seç & Kopyala";
+        }
+      });
+
+      const testerCodeInput = document.getElementById("testerCodeInput");
+      const linkEmailInput = document.getElementById("linkEmailInput");
+      const checkStatusBtn = document.getElementById("checkStatusBtn");
+      const linkEmailBtn = document.getElementById("linkEmailBtn");
+      const trackerMsg = document.getElementById("trackerMsg");
+      const trackerResult = document.getElementById("trackerResult");
+      const trackerBadgeStatus = document.getElementById("trackerBadgeStatus");
+      const trackerDaysLeft = document.getElementById("trackerDaysLeft");
+      const trackerBarFill = document.getElementById("trackerBarFill");
+      const statDays = document.getElementById("statDays");
+      const statActive = document.getElementById("statActive");
+      const statMerges = document.getElementById("statMerges");
+      const statEmailLinked = document.getElementById("statEmailLinked");
+
+      function setTrackerMsg(text, isError) {
+        trackerMsg.textContent = text;
+        trackerMsg.style.color = isError ? "#fecaca" : "#86efac";
+        trackerMsg.style.display = text ? "block" : "none";
+      }
+
+      function renderTrackerStatus(data) {
+        trackerResult.style.display = "block";
+        const elapsed = Math.min(14, Number(data.days_elapsed || 0));
+        const remaining = Math.max(0, Number(data.days_remaining ?? 14));
+        const active = Number(data.active_days_count || 0);
+        const merges = Number(data.total_merges || 0);
+        const pct = Math.max(5, Math.min(100, Math.round((elapsed / 14) * 100)));
+        trackerBarFill.style.width = pct + "%";
+
+        if (data.reward_claimed) {
+          trackerBadgeStatus.textContent = "★ Kurucu Rozeti & Ödülü Teslim Alındı!";
+        } else if (data.is_completed) {
+          trackerBadgeStatus.textContent = "✅ Görev Tamamlandı! Oyundan Ödülünü Alabilirsin";
+        } else {
+          trackerBadgeStatus.textContent = "⏳ Kapalı Test Devam Ediyor (" + (data.tester_code || "") + ")";
+        }
+
+        trackerDaysLeft.textContent = remaining === 0 ? "14 gün tamamlandı" : ("Kalan: " + remaining + " gün");
+        statDays.textContent = "Takvim: " + elapsed + "/14 Gün";
+        statActive.textContent = "Aktif Gün: " + active + "/8";
+        statMerges.textContent = "Birleştirme: " + merges + "/15";
+        statEmailLinked.textContent = data.email_linked ? "E-posta: Eşleştirildi ✓" : "E-posta: Bağlı Değil";
+      }
+
+      checkStatusBtn.addEventListener("click", async function () {
+        const code = testerCodeInput.value.trim().toUpperCase();
+        testerCodeInput.value = code;
+        setTrackerMsg("", false);
+        if (!code) {
+          setTrackerMsg("Lütfen oyun içindeki BM-XXXX tester kodunu gir.", true);
+          return;
+        }
+        checkStatusBtn.disabled = true;
+        checkStatusBtn.textContent = "SORGULANIYOR...";
+        try {
+          const res = await fetch(CLOUDFLARE_API_BASE + "/api/status?code=" + encodeURIComponent(code), { cache: "no-store" });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data?.found) {
+            trackerResult.style.display = "none";
+            setTrackerMsg(data?.error || "Tester kodu bulunamadı.", true);
+          } else {
+            renderTrackerStatus(data);
+          }
+        } catch (_) {
+          setTrackerMsg("Sunucuya ulaşılamadı, lütfen internet bağlantını kontrol et.", true);
+        } finally {
+          checkStatusBtn.disabled = false;
+          checkStatusBtn.textContent = "🔍 İlerlememi Sorgula";
+        }
+      });
+
+      linkEmailBtn.addEventListener("click", async function () {
+        const code = testerCodeInput.value.trim().toUpperCase();
+        const email = linkEmailInput.value.trim().toLowerCase();
+        testerCodeInput.value = code;
+        setTrackerMsg("", false);
+        if (!code || !email) {
+          setTrackerMsg("Eşleştirme için hem BM-XXXX kodunu hem e-posta adresini gir.", true);
+          return;
+        }
+        linkEmailBtn.disabled = true;
+        linkEmailBtn.textContent = "EŞLEŞTİRİLİYOR...";
+        try {
+          const res = await fetch(CLOUDFLARE_API_BASE + "/api/link-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ tester_code: code, email }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data?.success) {
+            setTrackerMsg(data?.error || "E-posta eşleştirilemedi.", true);
+          } else {
+            setTrackerMsg(
+              data.early_access_matched
+                ? "✓ E-postan ve erken erişim kaydın tester kodunla başarıyla eşleştirildi!"
+                : "✓ E-postan tester kodunla eşleştirildi!",
+              false
+            );
+            statEmailLinked.textContent = "E-posta: Eşleştirildi ✓";
+          }
+        } catch (_) {
+          setTrackerMsg("Bağlantı hatası oluştu.", true);
+        } finally {
+          linkEmailBtn.disabled = false;
+          linkEmailBtn.textContent = "🔗 E-postamı Eşleştir";
         }
       });
 
