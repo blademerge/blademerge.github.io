@@ -1,5 +1,6 @@
 const ALLOWED_ORIGINS = new Set([
   "https://mhmtkara1461.github.io",
+  "https://blademerge.github.io",
   "https://blademerge-site.pages.dev",
 ]);
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+\.blademerge-site\.pages\.dev$/;
