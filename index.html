@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BladeMerge: Kingdom Raid — Erken Kayıt &amp; Kurucu Ödülü</title>
+  <title>BladeMerge: Kingdom Raid — Erken Kayıt &amp; Kapalı Test</title>
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <style>
     :root {
@@ -18,7 +18,6 @@
       --text: #f1f5f9;
       --muted: #cbd5e1;
       --accent: #a855f7;
-      --accent-dark: #581c87;
       --ok: #4ade80;
       --err: #f87171;
     }
@@ -26,554 +25,558 @@
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background:
-        radial-gradient(circle at 50% -10%, rgba(168, 85, 247, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.14) 0%, transparent 35%),
+        radial-gradient(circle at 50% -10%, rgba(168, 85, 247, 0.24) 0%, transparent 45%),
         linear-gradient(180deg, #0b1024 0%, var(--bg-deep) 100%);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.45;
       min-height: 100vh;
     }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 18px 14px 48px; }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 16px 14px 32px; }
 
-    .hero {
+    /* Compact Header */
+    .top-bar {
       background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+      border: 1.5px solid rgba(245, 158, 11, 0.65);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    .banner { width: 100%; display: block; height: auto; max-height: 280px; object-fit: cover; }
-    .hero-body { padding: 20px 18px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
     .icon {
-      width: 76px; height: 76px; border-radius: 16px;
-      border: 2px solid var(--gold); flex-shrink: 0;
-      box-shadow: 0 0 22px rgba(253, 224, 71, 0.25);
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      flex-shrink: 0;
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .top-info { min-width: 0; flex: 1; }
+    h1 { font-size: 1.15rem; color: var(--gold); line-height: 1.2; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2px;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700;
     }
     .badge-play {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(253, 224, 71, 0.55);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(253, 224, 71, 0.48);
       color: var(--gold);
     }
     .badge-live {
       background: rgba(168, 85, 247, 0.2);
-      border: 1px solid rgba(192, 132, 252, 0.55);
+      border: 1px solid rgba(192, 132, 252, 0.5);
       color: #e9d5ff;
     }
     .pulse-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 8px var(--ok);
-      display: inline-block;
-    }
-    h1 { font-size: 1.55rem; color: var(--gold); letter-spacing: 0.3px; line-height: 1.2; }
-    .sub { color: var(--muted); margin-top: 6px; font-size: 0.94rem; }
-
-    .section-title {
-      margin: 26px 0 12px;
-      font-size: 1.15rem;
-      color: var(--gold);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    }
-    .section-title span.tag {
-      font-size: 0.78rem; color: #e9d5ff;
-      background: rgba(168, 85, 247, 0.22);
-      border: 1px solid rgba(168, 85, 247, 0.5);
-      padding: 3px 10px; border-radius: 999px;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--ok); box-shadow: 0 0 6px var(--ok);
     }
 
-    .rewards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (min-width: 680px) {
-      .rewards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .wrap { padding: 28px 20px 56px; }
-      h1 { font-size: 1.9rem; }
-      .icon { width: 88px; height: 88px; }
-    }
-    .reward-card {
-      background: linear-gradient(160deg, var(--card-2) 0%, var(--card) 100%);
-      border: 1.5px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 15px 12px;
+    .prompt-line {
+      margin: 14px 2px 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
       text-align: center;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .reward-card:hover { transform: translateY(-2px); border-color: var(--border); }
-    .reward-icon { font-size: 1.75rem; line-height: 1.1; margin-bottom: 6px; }
-    .reward-name { font-weight: 800; color: var(--gold); font-size: 0.96rem; }
-    .reward-desc { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
 
-    .reg-panel {
-      margin-top: 22px;
-      background: linear-gradient(180deg, #171233 0%, #100d24 100%);
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 18px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    /* Accordion Cards */
+    .acc-card {
+      background: var(--card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
     }
-    .reg-head { margin-bottom: 16px; }
-    .reg-head h2 { font-size: 1.25rem; color: var(--gold); }
-    .reg-head p { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+    .acc-card.open { border-color: var(--border); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); }
 
-    .form-group { margin-bottom: 14px; }
-    label.field-label {
-      display: block; font-size: 0.86rem; font-weight: 700;
-      color: #fde68a; margin-bottom: 6px;
+    .acc-head {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(26, 20, 56, 0.95) 0%, rgba(19, 16, 41, 0.95) 100%);
+      border: none;
+      color: var(--text);
+      padding: 15px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
     }
-    .hint { font-size: 0.79rem; color: #93c5fd; margin-top: 5px; }
+    .acc-title { font-size: 0.96rem; font-weight: 800; color: var(--gold); line-height: 1.25; }
+    .acc-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .acc-pill {
+      flex-shrink: 0;
+      min-width: 64px;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #f3e8ff;
+    }
+    .acc-card.open .acc-pill {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .acc-body {
+      display: none;
+      padding: 4px 14px 16px;
+      border-top: 1px solid rgba(168, 85, 247, 0.22);
+    }
+    .acc-card.open .acc-body { display: block; }
+
+    /* Reward Pills */
+    .rw-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 10px;
+    }
+    .rw-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      color: #fef08a;
+    }
+    .mini-desc { font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 11px; }
+    label.field-label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: #e2e8f0; }
     input[type="email"], input[type="text"] {
       width: 100%;
-      padding: 12px 13px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(168, 85, 247, 0.55);
-      background: #090b18;
-      color: var(--text);
-      font-size: 0.96rem;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    input[type="email"]:focus, input[type="text"]:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.15);
-    }
-
-    .platform-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .radio-card {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 11px 12px; border-radius: 10px; cursor: pointer;
-      background: #0c0f22;
-      border: 1.5px solid rgba(168, 85, 247, 0.45);
-      font-weight: 700; font-size: 0.92rem; color: var(--muted);
-      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-    }
-    .radio-card input { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
-    .radio-card:has(input:checked) {
-      border-color: var(--gold);
-      background: rgba(245, 158, 11, 0.12);
-      color: var(--gold);
-    }
-
-    .consent-row {
-      display: flex; align-items: flex-start; gap: 10px;
-      background: rgba(11, 9, 24, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 10px;
       padding: 11px 12px;
-      font-size: 0.83rem; color: var(--muted);
-      cursor: pointer;
+      border-radius: 10px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: #0b0e1f;
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
     }
-    .consent-row input { margin-top: 3px; accent-color: var(--gold); width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; }
+    input:focus { border-color: var(--gold); }
+    .hint { font-size: 0.75rem; color: #fcd34d; margin-top: 4px; }
 
-    /* Honeypot field hidden offscreen */
-    .hp-field {
-      position: absolute !important;
-      left: -9999px !important;
-      width: 1px !important;
-      height: 1px !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-
-    .submit-btn {
-      width: 100%;
-      margin-top: 6px;
-      padding: 14px 18px;
-      border: 2px solid var(--gold);
-      border-radius: 12px;
-      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
-      color: #0b0918;
-      font-weight: 900;
-      font-size: 1rem;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-    .submit-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
-    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    .form-error {
-      margin-top: 12px;
+    .platform-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .radio-card {
+      display: flex; align-items: center; gap: 8px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(248, 113, 113, 0.55);
-      color: #fecaca;
-      font-size: 0.88rem;
-      display: none;
-    }
-
-    .success-box {
-      display: none;
-      text-align: center;
-      padding: 10px 4px 4px;
-    }
-    .success-box h3 { color: var(--ok); font-size: 1.25rem; margin-bottom: 6px; }
-    .success-box p { color: var(--muted); font-size: 0.9rem; }
-    .code-frame {
-      margin: 16px auto;
-      padding: 16px 14px;
-      max-width: 380px;
-      background: #080b18;
-      border: 2px dashed var(--gold);
-      border-radius: 14px;
-      box-shadow: 0 0 28px rgba(253, 224, 71, 0.22);
-    }
-    .code-value {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 1.55rem;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: var(--gold);
-      word-break: break-all;
-    }
-    .copy-btn {
-      margin-top: 12px;
-      padding: 10px 20px;
-      border-radius: 10px;
-      border: 1.5px solid var(--gold);
-      background: #22194a;
-      color: var(--gold);
-      font-weight: 800;
-      font-size: 0.92rem;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: #0b0e1f;
       cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
     }
-    .copy-btn:hover { background: #302466; }
-    .usage-note {
-      margin-top: 14px;
-      padding: 11px 13px;
-      border-radius: 10px;
-      background: rgba(168, 85, 247, 0.14);
-      border: 1px solid rgba(168, 85, 247, 0.45);
-      font-size: 0.86rem;
-      color: #e9d5ff;
+    .radio-card input { accent-color: var(--gold); width: 16px; height: 16px; }
+
+    .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+    .consent-row {
+      display: flex; align-items: flex-start; gap: 9px;
+      margin: 10px 0 12px;
+      font-size: 0.78rem; color: var(--muted); cursor: pointer;
     }
-    .email-notice {
-      margin: 12px auto 0;
-      padding: 11px 13px;
-      border-radius: 10px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(253, 224, 71, 0.45);
-      font-size: 0.86rem;
-      color: #fde68a;
+    .consent-row input { margin-top: 2px; width: 17px; height: 17px; flex-shrink: 0; accent-color: var(--gold); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+      color: #1c1003;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35);
     }
-    .email-notice .spam-warn {
-      margin-top: 5px;
-      color: #fed7aa;
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .form-error {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #fecaca;
       font-size: 0.82rem;
     }
 
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-      margin-top: 22px;
-    }
-    .box {
-      background: rgba(19, 16, 41, 0.92);
-      border: 1px solid rgba(168, 85, 247, 0.36);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .box h3 { font-size: 1.02rem; color: var(--gold); margin-bottom: 5px; }
-    .box p { font-size: 0.88rem; color: var(--muted); }
-
-    .beta-card {
-      margin-top: 20px;
-      background: linear-gradient(170deg, #1b133d 0%, #100d24 100%);
-      border: 2px solid #22c55e;
-      border-radius: 18px;
-      padding: 20px 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-    }
-    .beta-card h2 { font-size: 1.2rem; color: var(--gold); margin-bottom: 6px; }
-    .beta-card > p { font-size: 0.89rem; color: var(--muted); margin-bottom: 14px; }
-    .step-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 680px) { .step-grid { grid-template-columns: 1fr 1fr; } }
-    .step-box {
-      background: rgba(8, 11, 24, 0.78);
-      border: 1px solid rgba(168, 85, 247, 0.45);
+    /* Success Box */
+    .success-box { display: none; text-align: center; padding-top: 10px; }
+    .success-box h3 { color: var(--ok); font-size: 1.05rem; margin-bottom: 6px; }
+    .code-card {
+      margin: 10px auto;
+      padding: 12px;
+      background: #0b0e1f;
+      border: 2px dashed var(--gold);
       border-radius: 12px;
-      padding: 14px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
-    .step-title { font-weight: 800; color: #fde68a; font-size: 0.94rem; }
-    .step-desc { font-size: 0.82rem; color: var(--muted); }
-    .step-warn { font-size: 0.78rem; color: #fed7aa; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); padding: 6px 8px; border-radius: 8px; }
+    .code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+    .copy-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: rgba(253, 224, 71, 0.16);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .email-notice {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #dcfce7;
+      font-size: 0.78rem;
+      text-align: left;
+    }
+    .spam-warn { color: #fde68a; margin-top: 4px; }
+    .usage-note {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      text-align: left;
+    }
+
+    /* Tester Steps */
+    .step-box {
+      margin-top: 10px;
+      background: rgba(11, 14, 31, 0.82);
+      border: 1.5px solid rgba(168, 85, 247, 0.38);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .step-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+    .step-title { font-weight: 800; font-size: 0.92rem; color: var(--text); margin-bottom: 3px; }
+    .step-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 9px; }
     .step-btn {
-      display: inline-block; text-align: center; text-decoration: none;
-      padding: 11px 14px; border-radius: 10px; font-weight: 800; font-size: 0.9rem;
-      border: 1.5px solid var(--gold); background: #261b54; color: var(--gold);
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-    .step-btn:hover { transform: translateY(-1px); background: #342573; }
-    .step-btn.primary {
-      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
-      border-color: #86efac; color: #052e16;
-    }
-    .step-btn.primary:hover { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); }
-
-    .tracker-panel {
-      margin-top: 22px;
-      background: linear-gradient(180deg, #14122e 0%, #0d0b20 100%);
-      border: 1.5px solid rgba(168, 85, 247, 0.55);
-      border-radius: 18px;
-      padding: 20px 18px;
-    }
-    .tracker-panel h2 { font-size: 1.15rem; color: var(--gold); margin-bottom: 4px; }
-    .tracker-panel > p { font-size: 0.86rem; color: var(--muted); margin-bottom: 14px; }
-    .tracker-row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
-    @media (min-width: 680px) { .tracker-row { grid-template-columns: 1fr 1fr; } }
-    .tracker-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn-sec {
-      flex: 1; min-width: 150px; padding: 11px 14px; border-radius: 10px; cursor: pointer;
-      font-weight: 800; font-size: 0.9rem; border: 1.5px solid var(--border);
-      background: #22194a; color: var(--gold);
-    }
-    .btn-sec:hover:not(:disabled) { background: #302466; }
-    .btn-sec:disabled { opacity: 0.6; cursor: not-allowed; }
-    .tracker-result {
-      display: none; margin-top: 14px; padding: 14px; border-radius: 12px;
-      background: #080b18; border: 1px solid rgba(253, 224, 71, 0.45);
-    }
-    .progress-bar-wrap {
-      width: 100%; height: 14px; border-radius: 999px;
-      background: #1a1738; border: 1px solid rgba(168, 85, 247, 0.45);
-      overflow: hidden; margin: 10px 0;
-    }
-    .progress-bar-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #a855f7 0%, #fde047 100%);
-      transition: width 0.3s ease;
-    }
-    .tracker-stats {
-      display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.84rem; color: var(--muted);
-    }
-    .tracker-pill {
-      padding: 4px 10px; border-radius: 999px; background: rgba(168, 85, 247, 0.16);
-      border: 1px solid rgba(168, 85, 247, 0.4); color: #f1f5f9;
-    }
-    .tracker-msg { margin-top: 10px; font-size: 0.85rem; color: #fde68a; display: none; }
-
-    footer {
+      display: block;
+      width: 100%;
       text-align: center;
-      margin-top: 30px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(168, 85, 247, 0.25);
-      color: #94a3b8;
-      font-size: 0.86rem;
+      text-decoration: none;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      background: rgba(168, 85, 247, 0.24);
+      border: 1.5px solid rgba(192, 132, 252, 0.7);
+      color: #f5f3ff;
     }
-    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
-    footer a { color: var(--gold); text-decoration: none; font-weight: 600; }
-    footer a:hover { text-decoration: underline; }
+    .step-btn.primary {
+      background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+      border: none;
+      color: #1c1003;
+    }
+
+    .info-warn {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(253, 224, 71, 0.4);
+      font-size: 0.77rem;
+      color: #fde68a;
+    }
+    .info-warn p + p { margin-top: 5px; color: #e2e8f0; }
+
+    /* Sub-accordion for status lookup */
+    .sub-acc {
+      margin-top: 10px;
+      background: rgba(11, 14, 31, 0.75);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .sub-acc summary {
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #93c5fd;
+      list-style: none;
+    }
+    .sub-acc summary::-webkit-details-marker { display: none; }
+    .sub-acc-body { margin-top: 10px; display: grid; gap: 8px; }
+    .tracker-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-sec {
+      padding: 10px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(192, 132, 252, 0.6);
+      background: rgba(168, 85, 247, 0.2);
+      color: #f3e8ff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .tracker-msg { font-size: 0.78rem; display: none; padding: 7px 9px; border-radius: 8px; }
+    .tracker-result {
+      display: none;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+    }
+    .progress-bar-wrap { width: 100%; height: 9px; border-radius: 999px; background: #1e293b; overflow: hidden; margin: 7px 0; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #a855f7, #fde047); }
+    .tracker-stats { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.74rem; color: var(--muted); }
+    .tracker-pill { background: rgba(255, 255, 255, 0.06); padding: 3px 7px; border-radius: 7px; }
+
+    /* Footer */
+    footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.76rem;
+    }
+    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
+    footer a { color: #cbd5e1; text-decoration: none; }
+    footer a:hover { color: var(--gold); text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <section class="hero">
-      <img class="banner" src="assets/feature.png" alt="BladeMerge: Kingdom Raid" />
-      <div class="hero-body">
-        <img class="icon" src="assets/icon.png" alt="BladeMerge: Kingdom Raid Icon" />
-        <div style="flex:1; min-width: 230px;">
-          <div class="badges">
-            <span class="badge badge-play">📱 Yakında Google Play'de</span>
-            <span class="badge badge-live"><span class="pulse-dot"></span> <span id="liveCount">Kayıtlı Kurucu: —</span></span>
-          </div>
-          <h1>BladeMerge: Kingdom Raid</h1>
-          <p class="sub">32-bit Pixel Art Merge &amp; Kingdom Raid RPG — Eşyaları birleştir, rünlerle döv, ordunu kur ve 10 diyarı fethet!</p>
+    <header class="top-bar">
+      <img class="icon" src="assets/icon.png" alt="BladeMerge İkon" />
+      <div class="top-info">
+        <h1>BladeMerge: Kingdom Raid</h1>
+        <div class="badges">
+          <span class="badge badge-play">Yakında Google Play'de</span>
+          <span class="badge badge-live"><span class="pulse-dot"></span><span id="liveCount">Kayıtlı Kurucu: —</span></span>
         </div>
       </div>
-    </section>
+    </header>
 
-    <section class="beta-card" id="closedBeta">
-      <h2>🚀 Kapalı Teste Katıl &amp; Kurucu Rozeti Kazan</h2>
-      <p>14 gün boyunca oyunu silmeden düzenli giriş yap, en az 8 farklı gün oyna ve 15 birleştirme tamamla; kalıcı <strong>Kurucu Tester Rozeti</strong> + <strong>1.000 Elmas, 500 Altın, 5x Kasa, 5x Bilet &amp; Lv5 Efsanevi Silah</strong> kazan!</p>
-      <div class="step-grid">
-        <div class="step-box">
-          <div>
-            <div class="step-title">1. Adım: Google Test Grubuna Katıl</div>
-            <p class="step-desc">Kapalı test erişimi açmak için önce resmi test grubumuza katıl.</p>
-          </div>
-          <div class="step-warn">⚠️ Play Store ile <strong>aynı Gmail hesabını</strong> kullanın!</div>
-          <a class="step-btn" id="btnGoogleGroup" href="https://groups.google.com/g/blademergegametester" target="_blank" rel="noopener">👥 Google Test Grubuna Katıl</a>
+    <p class="prompt-line">Aşağıdan yapmak istediğin işlemi seç:</p>
+
+    <!-- 1. ÜST BÖLÜM: ERKEN KAYIT & HEDİYE KODU -->
+    <section class="acc-card" id="accPrereg">
+      <button type="button" class="acc-head" id="btnAccPrereg" aria-expanded="false" aria-controls="bodyPrereg">
+        <div>
+          <div class="acc-title">🎁 Erken Kayıt &amp; Hediye Kodu Al</div>
+          <div class="acc-sub">500 Elmas • 3x Kasa • Epik Silah • Kurucu Rozeti</div>
         </div>
-        <div class="step-box">
-          <div>
-            <div class="step-title">2. Adım: Play Store Testini Onayla &amp; İndir</div>
-            <p class="step-desc">Gruba katıldıktan sonra "Test kullanıcısı ol" butonuna basıp oyunu Google Play'den indir.</p>
-          </div>
-          <div class="step-warn">💡 Oyunu açınca <strong>Kurucu Görevi</strong> penceresinden <code>BM-XXXXXX</code> tester kodunu al.</div>
-          <a class="step-btn primary" id="btnPlayStore" href="https://play.google.com/apps/testing/com.blademerge.kingdomraid" target="_blank" rel="noopener">📱 Play Store Testini Onayla ve İndir</a>
-        </div>
-      </div>
-      <div class="step-warn" style="margin-top:12px;">⚠️ <strong>Önemli Bilgilendirme:</strong> Kapalı test süresince elde edilen oyun içi ilerlemeler tam sürüm çıkışında sıfırlanacaktır; ancak kazandığınız <strong>Kurucu Tester Rozeti ve ödül hakkı</strong> kalıcı olarak hesabınızda korunur.</div>
-    </section>
+        <span class="acc-pill" id="pillPrereg">Aç ▾</span>
+      </button>
 
-    <div class="section-title">
-      <span>🎁 Kurucu Ödülleri (Erken Kayıta Özel)</span>
-      <span class="tag">Her Hesapta 1 Kez</span>
-    </div>
-    <section class="rewards-grid">
-      <div class="reward-card">
-        <div class="reward-icon">💎</div>
-        <div class="reward-name">500 Elmas</div>
-        <div class="reward-desc">Atölye ve kasalarda anında kullan</div>
-      </div>
-      <div class="reward-card">
-        <div class="reward-icon">🧰</div>
-        <div class="reward-name">3x Demirci Kasası</div>
-        <div class="reward-desc">Ücretsiz rün çarkı kasa bileti</div>
-      </div>
-      <div class="reward-card">
-        <div class="reward-icon">⚔️</div>
-        <div class="reward-name">1x Garantili Epik Silah</div>
-        <div class="reward-desc">Rünlü &amp; Tavlı Lv4 Destansı silah</div>
-      </div>
-      <div class="reward-card">
-        <div class="reward-icon">👑</div>
-        <div class="reward-name">Özel Kurucu Rozeti</div>
-        <div class="reward-desc">Profilde kalıcı ★ KURUCU unvanı</div>
-      </div>
-    </section>
-
-    <section class="reg-panel" id="prereg">
-      <div id="formContainer">
-        <div class="reg-head">
-          <h2>🔥 Erken Kayıt Ol &amp; Kurucu Kodunu Anında Al</h2>
-          <p>Formu doldurduğun anda tek kullanımlık <strong>BM-XXXX-XXXX</strong> Kurucu Kodun ekranda oluşturulur.</p>
+      <div class="acc-body" id="bodyPrereg">
+        <div class="rw-pills">
+          <span class="rw-pill">💎 500 Elmas</span>
+          <span class="rw-pill">🧰 3x Kasa</span>
+          <span class="rw-pill">⚔️ Epik Silah</span>
+          <span class="rw-pill">👑 Kurucu Rozeti</span>
         </div>
 
-        <form id="registerForm" novalidate>
-          <div class="form-group">
-            <label class="field-label" for="emailInput">E-posta Adresi *</label>
-            <input id="emailInput" name="email" type="email" required maxlength="160" placeholder="ornek@gmail.com" autocomplete="email" />
-            <div class="hint">💡 Google Play / Gmail adresini gir, kapalı teste öncelikli katıl.</div>
-          </div>
-
-          <div class="form-group">
-            <label class="field-label">Platform *</label>
-            <div class="platform-row">
-              <label class="radio-card">
-                <input type="radio" name="platform" value="android" checked />
-                <span>🤖 Android</span>
-              </label>
-              <label class="radio-card">
-                <input type="radio" name="platform" value="ios" />
-                <span>🍎 iOS</span>
-              </label>
+        <div id="formContainer">
+          <p class="mini-desc">Bilgilerini gir, tek kullanımlık <strong>BM-XXXX-XXXX</strong> hediye kodun anında oluşsun.</p>
+          <form id="registerForm" novalidate>
+            <div class="form-group">
+              <label class="field-label" for="emailInput">E-posta Adresi *</label>
+              <input id="emailInput" name="email" type="email" required maxlength="160" placeholder="ornek@gmail.com" autocomplete="email" />
+              <div class="hint">Google Play / Gmail adresini girersen kapalı teste öncelikli davet alırsın.</div>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label class="field-label" for="nicknameInput">Oyun İçi Takma Ad (İsteğe Bağlı)</label>
-            <input id="nicknameInput" name="nickname" type="text" maxlength="32" placeholder="Örn: DemirciKral" autocomplete="nickname" />
-          </div>
+            <div class="form-group">
+              <label class="field-label">Platform *</label>
+              <div class="platform-row">
+                <label class="radio-card"><input type="radio" name="platform" value="android" checked /><span>Android</span></label>
+                <label class="radio-card"><input type="radio" name="platform" value="ios" /><span>iOS</span></label>
+              </div>
+            </div>
 
-          <input class="hp-field" type="text" name="website" id="websiteHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="form-group">
+              <label class="field-label" for="nicknameInput">Oyun İçi Takma Ad (İsteğe Bağlı)</label>
+              <input id="nicknameInput" name="nickname" type="text" maxlength="32" placeholder="Örn: DemirKral" />
+            </div>
 
-          <div class="form-group">
+            <div class="hp-field" aria-hidden="true">
+              <label for="websiteHp">Website</label>
+              <input id="websiteHp" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
             <label class="consent-row" for="consentInput">
               <input id="consentInput" name="consent" type="checkbox" required />
-              <span>E-posta adresimin yalnızca BladeMerge çıkış bildirimi, kapalı test daveti ve Kurucu Ödülü kodu gönderimi için kullanılmasını onaylıyorum. (<a href="privacy-policy.html" style="color: var(--gold);">Gizlilik Politikası</a>)</span>
+              <span>E-postamın yalnızca çıkış bildirimi, kapalı test daveti ve Kurucu Kodu gönderimi için kullanılmasını onaylıyorum.</span>
             </label>
+
+            <button type="submit" class="btn-primary" id="submitBtn">Kurucu Kodumu Al</button>
+            <div class="form-error" id="formError" role="alert"></div>
+          </form>
+        </div>
+
+        <div class="success-box" id="successBox">
+          <h3>Kurucu Kodun Hazır!</h3>
+          <div class="code-card">
+            <span class="code-text" id="generatedCode">BM-XXXX-XXXX</span>
+            <button type="button" class="copy-btn" id="copyCodeBtn">📋 Kodu Kopyala</button>
           </div>
-
-          <button class="submit-btn" id="submitBtn" type="submit">KURUCU KODUMU OLUŞTUR</button>
-          <div class="form-error" id="formError" role="alert"></div>
-        </form>
-      </div>
-
-      <div class="success-box" id="successBox">
-        <h3>★ Erken Kayıt Tamamlandı! ★</h3>
-        <p>Senin kişiye özel tek kullanımlık Kurucu Ödülü kodun hazır:</p>
-        <div class="code-frame">
-          <div class="code-value" id="generatedCode">BM-XXXX-XXXX</div>
-          <button type="button" class="copy-btn" id="copyCodeBtn">📋 Kodu Kopyala</button>
-        </div>
-        <div class="email-notice" id="emailNotice">
-          <div id="emailNoticeTitle"></div>
-          <div class="spam-warn" id="emailNoticeWarn"></div>
-        </div>
-        <div class="usage-note">
-          <strong>Oyunda Nasıl Kullanılır?</strong><br />
-          Oyunu aç → <strong>Ayarlar → Hediye Kodu &amp; Kurucu Ödülü</strong> bölümüne girip bu kodu yapıştır.<br />
-          <span style="color:var(--muted);font-size:0.86em;">Not: Bu kod erken kayıt hediye kodudur (<code>BM-XXXX-XXXX</code>). 14 günlük kapalı test ilerleme kodu (<code>BM-XXXXXX</code>) oyunun içindeki Kurucu Görevi ekranında otomatik oluşturulur.</span>
+          <div class="email-notice" id="emailNotice">
+            <div id="emailNoticeTitle"></div>
+            <div class="spam-warn" id="emailNoticeWarn"></div>
+          </div>
+          <div class="usage-note">
+            <strong>Oyunda Nasıl Kullanılır?</strong> Oyunu aç → <strong>Ayarlar → Hediye Kodu</strong> bölümüne yapıştır.
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="tracker-panel" id="betaStatus">
-      <h2>📊 14 Günlük Kurucu Görevi İlerleme Sorgula</h2>
-      <p>Oyun içindeki <strong>BM-XXXXXX</strong> tester kodunu girerek kalan gününü ve Kurucu Rozeti durumunu canlı sorgula; istersen erken erişim e-postanla eşleştir. <span style="color:var(--muted);font-size:0.9em;">(Erken kayıt <code>BM-XXXX-XXXX</code> kodları oyun içi Ayarlar → Hediye Kodu bölümünde kullanılır.)</span></p>
-      <div class="tracker-row">
+    <!-- 2. ALT BÖLÜM: KAPALI TEST KULLANICISI OL -->
+    <section class="acc-card" id="accTester">
+      <button type="button" class="acc-head" id="btnAccTester" aria-expanded="false" aria-controls="bodyTester">
         <div>
-          <label class="field-label" for="testerCodeInput">Oyun İçi Tester Kodu</label>
-          <input id="testerCodeInput" type="text" maxlength="12" placeholder="Örn: BM-A7K9M2" />
+          <div class="acc-title">🧪 Kapalı Test Kullanıcısı Ol</div>
+          <div class="acc-sub">2 adımda katıl • 14 gün oyna • Kalıcı Kurucu Rozeti kazan</div>
         </div>
-        <div>
-          <label class="field-label" for="linkEmailInput">Erken Erişim E-postası (Eşleştirme İçin)</label>
-          <input id="linkEmailInput" type="email" maxlength="160" placeholder="ornek@gmail.com" />
-        </div>
-      </div>
-      <div class="tracker-actions">
-        <button type="button" class="btn-sec" id="checkStatusBtn">🔍 İlerlememi Sorgula</button>
-        <button type="button" class="btn-sec" id="linkEmailBtn">🔗 E-postamı Eşleştir</button>
-      </div>
-      <div class="tracker-msg" id="trackerMsg"></div>
-      <div class="tracker-result" id="trackerResult">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-          <strong id="trackerBadgeStatus" style="color:var(--gold);">Durum: —</strong>
-          <span id="trackerDaysLeft" style="font-size:0.86rem;color:#93c5fd;"></span>
-        </div>
-        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="trackerBarFill"></div></div>
-        <div class="tracker-stats">
-          <span class="tracker-pill" id="statDays">Takvim: 0/14 Gün</span>
-          <span class="tracker-pill" id="statActive">Aktif Gün: 0/8</span>
-          <span class="tracker-pill" id="statMerges">Birleştirme: 0/15</span>
-          <span class="tracker-pill" id="statEmailLinked">E-posta: Bağlı Değil</span>
-        </div>
-      </div>
-    </section>
+        <span class="acc-pill" id="pillTester">Aç ▾</span>
+      </button>
 
-    <section class="features-grid">
-      <div class="box">
-        <h3>Birleştir &amp; Anında Savaş</h3>
-        <p>Savaş sırasında bile 5×4 ocak tahtasında silah, zırh, kalkan ve rünleri birleştirerek kahramanını güçlendir.</p>
-      </div>
-      <div class="box">
-        <h3>10 Diyar • 54 Bölge</h3>
-        <p>Goblin Ormanı'ndan Ejderha Volkanı'na, Sonsuz Kule ve Hazine Baskını modlarıyla epik boss savaşlarına katıl.</p>
-      </div>
-      <div class="box">
-        <h3>Demirci Kasaları &amp; 1000x</h3>
-        <p>Mitik eşyalar, Kadim Dede 1000x çarpan şelalesi ve kahraman/ordu yükseltmeleriyle krallığa hükmet.</p>
+      <div class="acc-body" id="bodyTester">
+        <div class="step-box">
+          <span class="step-tag">1. ADIM</span>
+          <div class="step-title">Google Test Grubuna Katıl</div>
+          <p class="step-desc">Play Store ile <strong>aynı Gmail hesabını</strong> kullanarak test grubuna katıl.</p>
+          <a class="step-btn" id="btnGoogleGroup" href="https://groups.google.com/g/blademergegametester" target="_blank" rel="noopener">👥 Gruba Katıl</a>
+        </div>
+
+        <div class="step-box">
+          <span class="step-tag">2. ADIM</span>
+          <div class="step-title">Play Store Testini Onayla &amp; İndir</div>
+          <p class="step-desc">Gruba katıldıktan sonra "Test kullanıcısı ol" butonuna bas ve oyunu indir.</p>
+          <a class="step-btn primary" id="btnPlayStore" href="https://play.google.com/apps/testing/com.blademerge.kingdomraid" target="_blank" rel="noopener">📱 Testi Onayla &amp; İndir</a>
+        </div>
+
+        <div class="info-warn">
+          <p><strong>14 Gün Hedefi:</strong> Oyunu silmeden düzenli oyna (8+ gün, 15+ birleştirme) → <strong>+1.000 Elmas, 500 Altın, 5x Kasa, Lv5 Efsanevi Silah &amp; Kurucu Rozeti</strong> kazan.</p>
+          <p>⚠️ Kapalı test ilerlemesi tam sürümde sıfırlanabilir; ancak <strong>Kurucu Rozeti ve ödül hakkın</strong> kalıcıdır.</p>
+        </div>
+
+        <details class="sub-acc" id="betaStatus">
+          <summary><span>📊 14 Gün İlerleme &amp; E-posta Eşleştir</span><span>▾</span></summary>
+          <div class="sub-acc-body">
+            <div>
+              <label class="field-label" for="testerCodeInput">Oyun İçi Tester Kodu (Kurucu Görevi)</label>
+              <input id="testerCodeInput" type="text" maxlength="12" placeholder="Örn: BM-A7K9M2" />
+            </div>
+            <div>
+              <label class="field-label" for="linkEmailInput">Erken Erişim E-postası (İsteğe Bağlı)</label>
+              <input id="linkEmailInput" type="email" maxlength="160" placeholder="ornek@gmail.com" />
+            </div>
+            <div class="tracker-actions">
+              <button type="button" class="btn-sec" id="checkStatusBtn">🔍 Sorgula</button>
+              <button type="button" class="btn-sec" id="linkEmailBtn">🔗 Eşleştir</button>
+            </div>
+            <div class="tracker-msg" id="trackerMsg"></div>
+            <div class="tracker-result" id="trackerResult">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong id="trackerBadgeStatus" style="color:var(--gold);font-size:0.84rem;">Durum: —</strong>
+                <span id="trackerDaysLeft" style="font-size:0.78rem;color:#93c5fd;"></span>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" id="trackerBarFill"></div></div>
+              <div class="tracker-stats">
+                <span class="tracker-pill" id="statDays">Takvim: 0/14</span>
+                <span class="tracker-pill" id="statActive">Aktif: 0/8</span>
+                <span class="tracker-pill" id="statMerges">Birleştir: 0/15</span>
+                <span class="tracker-pill" id="statEmailLinked">E-posta: Yok</span>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
 
     <footer>
       <div class="footer-links">
-        <a href="privacy-policy.html">Gizlilik Politikası / Privacy Policy</a>
-        <a href="terms.html">Kullanım Koşulları / Terms</a>
-        <a href="mailto:mhmtkara1461@gmail.com">İletişim / Support</a>
+        <a href="privacy-policy.html">Gizlilik Politikası</a>
+        <a href="terms.html">Kullanım Koşulları</a>
+        <a href="mailto:mhmtkara1461@gmail.com">İletişim</a>
       </div>
-      <p>© 2026 BladeMerge: Kingdom Raid (<code>com.blademerge.kingdomraid</code>) • <a href="mailto:mhmtkara1461@gmail.com">mhmtkara1461@gmail.com</a></p>
+      <p>© 2026 BladeMerge: Kingdom Raid</p>
     </footer>
   </div>
 
   <script>
     (function () {
-      // Canlı Cloudflare Workers API alan adınız:
       const CLOUDFLARE_API_BASE = "https://blademerge-api.mhmtkara1461.workers.dev";
-      const API_BASE = window.location.hostname.endsWith("github.io") ? CLOUDFLARE_API_BASE : "";
+      const API_BASE = CLOUDFLARE_API_BASE;
+
+      const accPrereg = document.getElementById("accPrereg");
+      const accTester = document.getElementById("accTester");
+      const btnAccPrereg = document.getElementById("btnAccPrereg");
+      const btnAccTester = document.getElementById("btnAccTester");
+      const pillPrereg = document.getElementById("pillPrereg");
+      const pillTester = document.getElementById("pillTester");
+
+      function setAccordionState(card, btn, pill, open) {
+        card.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        pill.textContent = open ? "Kapat ▴" : "Aç ▾";
+      }
+
+      function toggleAccordion(which) {
+        if (which === "prereg") {
+          const next = !accPrereg.classList.contains("open");
+          setAccordionState(accPrereg, btnAccPrereg, pillPrereg, next);
+          if (next) setAccordionState(accTester, btnAccTester, pillTester, false);
+        } else {
+          const next = !accTester.classList.contains("open");
+          setAccordionState(accTester, btnAccTester, pillTester, next);
+          if (next) setAccordionState(accPrereg, btnAccPrereg, pillPrereg, false);
+        }
+      }
+
+      btnAccPrereg.addEventListener("click", () => toggleAccordion("prereg"));
+      btnAccTester.addEventListener("click", () => toggleAccordion("tester"));
+
+      const initParams = new URLSearchParams(window.location.search);
+      const tabParam = (initParams.get("tab") || "").toLowerCase();
+      const hashParam = (window.location.hash || "").toLowerCase();
+      if (tabParam === "tester" || hashParam === "#tester" || hashParam === "#closedbeta" || hashParam === "#betastatus") {
+        setAccordionState(accTester, btnAccTester, pillTester, true);
+      } else if (tabParam === "prereg" || hashParam === "#prereg") {
+        setAccordionState(accPrereg, btnAccPrereg, pillPrereg, true);
+      }
 
       const liveCountEl = document.getElementById("liveCount");
       const form = document.getElementById("registerForm");
@@ -640,27 +643,25 @@
           if (!res.ok || !data?.success || !data?.code) {
             showError(data?.error || "Kayıt tamamlanamadı, lütfen tekrar dene.");
             submitBtn.disabled = false;
-            submitBtn.textContent = "KURUCU KODUMU OLUŞTUR";
+            submitBtn.textContent = "Kurucu Kodumu Al";
             return;
           }
 
           generatedCodeEl.textContent = data.code;
-          if (data.emailSent === true) {
-            emailNoticeTitle.textContent = "✉️ Kurucu Kodun " + email + " adresine de gönderildi!";
-            emailNoticeWarn.textContent = "⚠️ Uyarı: E-postayı gelen kutunda göremezsen lütfen Spam / Gereksiz veya Tanıtımlar klasörünü kontrol et.";
+          if (data.emailSent) {
+            emailNoticeTitle.innerHTML = "✅ Kodun <strong>" + email + "</strong> adresine gönderildi.";
+            emailNoticeWarn.textContent = "⚠️ Mail gelen kutusunda yoksa Spam / Gereksiz klasörünü kontrol et ve kodu kopyala.";
           } else {
-            emailNoticeTitle.textContent = "✉️ Kurucu Kodun yukarıda oluşturuldu (kopyalayıp saklamayı unutma).";
-            emailNoticeWarn.textContent = "⚠️ E-posta teslimatı şu an gecikebilir; gelirse Spam / Gereksiz klasörünü de kontrol et.";
-          }
-          if (typeof data.count === "number") {
-            updateCounter(data.count);
+            emailNoticeTitle.textContent = "ℹ️ E-posta gönderilemedi — lütfen aşağıdaki kodu şimdi kopyalayıp sakla.";
+            emailNoticeWarn.textContent = "";
           }
           formContainer.style.display = "none";
           successBox.style.display = "block";
+          if (typeof data.count === "number") updateCounter(data.count);
         } catch (_) {
           showError("Bağlantı hatası oluştu. Lütfen internetini kontrol edip tekrar dene.");
           submitBtn.disabled = false;
-          submitBtn.textContent = "KURUCU KODUMU OLUŞTUR";
+          submitBtn.textContent = "Kurucu Kodumu Al";
         }
       });
 
@@ -671,7 +672,7 @@
           copyCodeBtn.textContent = "✓ Kopyalandı!";
           setTimeout(() => { copyCodeBtn.textContent = "📋 Kodu Kopyala"; }, 2200);
         } catch (_) {
-          copyCodeBtn.textContent = "Kodu Seç & Kopyala";
+          copyCodeBtn.textContent = "Kodu Seçip Kopyala";
         }
       });
 
@@ -689,46 +690,51 @@
       const statMerges = document.getElementById("statMerges");
       const statEmailLinked = document.getElementById("statEmailLinked");
 
-      function setTrackerMsg(text, isError) {
+      function setTrackerMsg(text, isErr) {
+        if (!text) {
+          trackerMsg.style.display = "none";
+          return;
+        }
         trackerMsg.textContent = text;
-        trackerMsg.style.color = isError ? "#fecaca" : "#86efac";
-        trackerMsg.style.display = text ? "block" : "none";
+        trackerMsg.style.display = "block";
+        trackerMsg.style.background = isErr ? "rgba(239,68,68,0.14)" : "rgba(74,222,128,0.12)";
+        trackerMsg.style.border = isErr ? "1px solid rgba(248,113,113,0.6)" : "1px solid rgba(74,222,128,0.5)";
+        trackerMsg.style.color = isErr ? "#fecaca" : "#dcfce7";
       }
 
-      function renderTrackerStatus(data) {
+      function renderTrackerStatus(d) {
         trackerResult.style.display = "block";
-        const elapsed = Math.min(14, Number(data.days_elapsed || 0));
-        const remaining = Math.max(0, Number(data.days_remaining ?? 14));
-        const active = Number(data.active_days_count || 0);
-        const merges = Number(data.total_merges || 0);
-        const pct = Math.max(5, Math.min(100, Math.round((elapsed / 14) * 100)));
+        const pct = Math.min(100, Math.round((Number(d.days_elapsed || 0) / Number(d.required_days || 14)) * 100));
         trackerBarFill.style.width = pct + "%";
-
-        if (data.reward_claimed) {
-          trackerBadgeStatus.textContent = "★ Kurucu Rozeti & Ödülü Teslim Alındı!";
-        } else if (data.is_completed) {
-          trackerBadgeStatus.textContent = "✅ Görev Tamamlandı! Oyundan Ödülünü Alabilirsin";
+        if (d.reward_claimed) {
+          trackerBadgeStatus.textContent = "★ Kurucu Tester Rozeti: ALINDI";
+          trackerBadgeStatus.style.color = "#4ade80";
+          trackerDaysLeft.textContent = "Ödül teslim edildi";
+        } else if (d.is_completed) {
+          trackerBadgeStatus.textContent = "✅ Görev Tamamlandı! Ödülün Hazır";
+          trackerBadgeStatus.style.color = "#fde047";
+          trackerDaysLeft.textContent = "Oyundan teslim alabilirsin";
         } else {
-          trackerBadgeStatus.textContent = "⏳ Kapalı Test Devam Ediyor (" + (data.tester_code || "") + ")";
+          trackerBadgeStatus.textContent = "⏳ Kurucu Görevi Devam Ediyor";
+          trackerBadgeStatus.style.color = "#fde047";
+          trackerDaysLeft.textContent = "Kalan: " + Number(d.days_remaining ?? 14) + " gün";
         }
-
-        trackerDaysLeft.textContent = remaining === 0 ? "14 gün tamamlandı" : ("Kalan: " + remaining + " gün");
-        statDays.textContent = "Takvim: " + elapsed + "/14 Gün";
-        statActive.textContent = "Aktif Gün: " + active + "/8";
-        statMerges.textContent = "Birleştirme: " + merges + "/15";
-        statEmailLinked.textContent = data.email_linked ? "E-posta: Eşleştirildi ✓" : "E-posta: Bağlı Değil";
+        statDays.textContent = "Takvim: " + (d.days_elapsed || 0) + "/" + (d.required_days || 14);
+        statActive.textContent = "Aktif: " + (d.active_days_count || 0) + "/" + (d.required_active_days || 8);
+        statMerges.textContent = "Birleştir: " + (d.total_merges || 0) + "/" + (d.required_merges || 15);
+        statEmailLinked.textContent = d.email_linked ? "E-posta: Bağlı ✓" : "E-posta: Yok";
       }
 
       checkStatusBtn.addEventListener("click", async function () {
         const code = testerCodeInput.value.trim().toUpperCase();
         testerCodeInput.value = code;
         setTrackerMsg("", false);
-        if (!code) {
-          setTrackerMsg("Lütfen oyun içindeki BM-XXXX tester kodunu gir.", true);
+        if (!code || !code.startsWith("BM-")) {
+          setTrackerMsg("Lütfen geçerli bir BM-XXXXXX tester kodu gir.", true);
           return;
         }
         checkStatusBtn.disabled = true;
-        checkStatusBtn.textContent = "SORGULANIYOR...";
+        checkStatusBtn.textContent = "Sorgulanıyor...";
         try {
           const res = await fetch(CLOUDFLARE_API_BASE + "/api/status?code=" + encodeURIComponent(code), { cache: "no-store" });
           const data = await res.json().catch(() => ({}));
@@ -739,10 +745,10 @@
             renderTrackerStatus(data);
           }
         } catch (_) {
-          setTrackerMsg("Sunucuya ulaşılamadı, lütfen internet bağlantını kontrol et.", true);
+          setTrackerMsg("Sunucuya ulaşılamadı.", true);
         } finally {
           checkStatusBtn.disabled = false;
-          checkStatusBtn.textContent = "🔍 İlerlememi Sorgula";
+          checkStatusBtn.textContent = "🔍 Sorgula";
         }
       });
 
@@ -752,11 +758,11 @@
         testerCodeInput.value = code;
         setTrackerMsg("", false);
         if (!code || !email) {
-          setTrackerMsg("Eşleştirme için hem BM-XXXX kodunu hem e-posta adresini gir.", true);
+          setTrackerMsg("Hem tester kodunu hem e-posta adresini gir.", true);
           return;
         }
         linkEmailBtn.disabled = true;
-        linkEmailBtn.textContent = "EŞLEŞTİRİLİYOR...";
+        linkEmailBtn.textContent = "Eşleştiriliyor...";
         try {
           const res = await fetch(CLOUDFLARE_API_BASE + "/api/link-email", {
             method: "POST",
@@ -769,17 +775,17 @@
           } else {
             setTrackerMsg(
               data.early_access_matched
-                ? "✓ E-postan ve erken erişim kaydın tester kodunla başarıyla eşleştirildi!"
+                ? "✓ E-postan ve erken erişim kaydın eşleştirildi!"
                 : "✓ E-postan tester kodunla eşleştirildi!",
               false
             );
-            statEmailLinked.textContent = "E-posta: Eşleştirildi ✓";
+            statEmailLinked.textContent = "E-posta: Bağlı ✓";
           }
         } catch (_) {
           setTrackerMsg("Bağlantı hatası oluştu.", true);
         } finally {
           linkEmailBtn.disabled = false;
-          linkEmailBtn.textContent = "🔗 E-postamı Eşleştir";
+          linkEmailBtn.textContent = "🔗 Eşleştir";
         }
       });
 
