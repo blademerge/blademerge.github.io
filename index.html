@@ -404,7 +404,7 @@
             <p class="step-desc">Kapalı test erişimi açmak için önce resmi test grubumuza katıl.</p>
           </div>
           <div class="step-warn">⚠️ Play Store ile <strong>aynı Gmail hesabını</strong> kullanın!</div>
-          <a class="step-btn" href="https://groups.google.com/g/blademergegametester" target="_blank" rel="noopener">👥 Google Test Grubuna Katıl</a>
+          <a class="step-btn" id="btnGoogleGroup" href="https://groups.google.com/g/blademergegametester" target="_blank" rel="noopener">👥 Google Test Grubuna Katıl</a>
         </div>
         <div class="step-box">
           <div>
@@ -412,7 +412,7 @@
             <p class="step-desc">Gruba katıldıktan sonra "Test kullanıcısı ol" butonuna basıp oyunu Google Play'den indir.</p>
           </div>
           <div class="step-warn">💡 Oyunu açınca <strong>Kurucu Görevi</strong> penceresinden <code>BM-XXXXXX</code> tester kodunu al.</div>
-          <a class="step-btn primary" href="https://play.google.com/apps/testing/com.blademerge.kingdomraid" target="_blank" rel="noopener">📱 Play Store Testini Onayla ve İndir</a>
+          <a class="step-btn primary" id="btnPlayStore" href="https://play.google.com/apps/testing/com.blademerge.kingdomraid" target="_blank" rel="noopener">📱 Play Store Testini Onayla ve İndir</a>
         </div>
       </div>
       <div class="step-warn" style="margin-top:12px;">⚠️ <strong>Önemli Bilgilendirme:</strong> Kapalı test süresince elde edilen oyun içi ilerlemeler tam sürüm çıkışında sıfırlanacaktır; ancak kazandığınız <strong>Kurucu Tester Rozeti ve ödül hakkı</strong> kalıcı olarak hesabınızda korunur.</div>
@@ -783,6 +783,34 @@
         }
       });
 
+      function trackEvent(eventType) {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          let source = (params.get("utm_source") || "").trim().toLowerCase();
+          if (source) {
+            try { sessionStorage.setItem("bm_utm_source", source); } catch (_) {}
+          } else {
+            try { source = sessionStorage.getItem("bm_utm_source") || ""; } catch (_) {}
+          }
+          let refHost = "";
+          if (document.referrer) {
+            try { refHost = new URL(document.referrer).hostname || ""; } catch (_) {}
+          }
+          fetch(CLOUDFLARE_API_BASE + "/api/track", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ event_type: eventType, source, referrer: refHost }),
+            keepalive: true,
+          }).catch(() => {});
+        } catch (_) {}
+      }
+
+      const btnGoogleGroup = document.getElementById("btnGoogleGroup");
+      const btnPlayStore = document.getElementById("btnPlayStore");
+      if (btnGoogleGroup) btnGoogleGroup.addEventListener("click", () => trackEvent("click_google_group"));
+      if (btnPlayStore) btnPlayStore.addEventListener("click", () => trackEvent("click_play_store"));
+
+      trackEvent("page_view");
       loadStats();
     })();
   </script>

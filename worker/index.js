@@ -668,6 +668,73 @@ export default {
       }
     }
 
+    if (path === "/api/track") {
+      const cors = corsHeadersFor(request, "POST, OPTIONS");
+      if (method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+      if (method !== "POST") return jsonRes({ ok: false, error: "Method not allowed" }, 405, cors);
+
+      const origin = request.headers.get("Origin");
+      if (origin && !isAllowedOrigin(origin)) {
+        return jsonRes({ ok: false }, 403, cors);
+      }
+      if (!env || !env.DB) {
+        return jsonRes({ ok: false }, 500, cors);
+      }
+      if (await isRateLimited(env, request, "track", 40, 600)) {
+        return jsonRes({ ok: false }, 429, cors);
+      }
+
+      let body = {};
+      try {
+        const rawText = await request.text();
+        body = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        return jsonRes({ ok: false }, 400, cors);
+      }
+
+      const ALLOWED_EVENTS = new Set([
+        "page_view",
+        "click_google_group",
+        "click_play_store",
+        "click_check_status",
+        "click_register_submit",
+      ]);
+      const eventType = typeof body?.event_type === "string" ? body.event_type.trim() : "";
+      if (!ALLOWED_EVENTS.has(eventType)) {
+        return jsonRes({ ok: false }, 400, cors);
+      }
+
+      const referrer = typeof body?.referrer === "string" ? body.referrer.trim().slice(0, 120) : "";
+      let source = typeof body?.source === "string" ? body.source.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) : "";
+      if (!source) {
+        const refLow = referrer.toLowerCase();
+        if (refLow.includes("instagram")) source = "instagram";
+        else if (refLow.includes("whatsapp")) source = "whatsapp";
+        else if (refLow.includes("discord")) source = "discord";
+        else source = "direct";
+      }
+
+      const ua = (request.headers.get("User-Agent") || "").toLowerCase();
+      let deviceType = "other";
+      if (ua.includes("android")) deviceType = "android";
+      else if (ua.includes("iphone") || ua.includes("ipad") || ua.includes("ipod")) deviceType = "ios";
+      else if (ua.includes("windows") || ua.includes("macintosh") || ua.includes("linux")) deviceType = "desktop";
+
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const visitorHash = (await sha256Hex(`pv:${getUtcDateStr()}:${ip}`)).slice(0, 16);
+
+      try {
+        await env.DB.prepare(
+          "INSERT INTO page_events (event_type, source, referrer, device_type, visitor_hash) VALUES (?, ?, ?, ?, ?)"
+        )
+          .bind(eventType, source, referrer, deviceType, visitorHash)
+          .run();
+        return jsonRes({ ok: true }, 200, cors);
+      } catch {
+        return jsonRes({ ok: false }, 500, cors);
+      }
+    }
+
     return jsonRes({ error: "Not found" }, 404, OPEN_CORS);
   },
 };

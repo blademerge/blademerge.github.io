@@ -46,3 +46,15 @@ CREATE TABLE IF NOT EXISTS feedback (
 );
 
 CREATE INDEX IF NOT EXISTS idx_feedback_created_at ON feedback(created_at);
+
+CREATE TABLE IF NOT EXISTS page_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_type TEXT NOT NULL,
+  source TEXT,
+  referrer TEXT,
+  device_type TEXT,
+  visitor_hash TEXT,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_page_events_type_date ON page_events(event_type, created_at);
