@@ -58,3 +58,20 @@ CREATE TABLE IF NOT EXISTS page_events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_page_events_type_date ON page_events(event_type, created_at);
+
+CREATE TABLE IF NOT EXISTS leaderboard (
+  player_id TEXT PRIMARY KEY,
+  nickname TEXT NOT NULL,
+  power_score INTEGER NOT NULL DEFAULT 0,
+  tower_floor INTEGER NOT NULL DEFAULT 0,
+  cleared_biomes INTEGER NOT NULL DEFAULT 0,
+  prestige_count INTEGER NOT NULL DEFAULT 0,
+  hero_level INTEGER NOT NULL DEFAULT 1,
+  pet_id TEXT DEFAULT '',
+  is_founder INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_lb_power ON leaderboard(power_score DESC);
+CREATE INDEX IF NOT EXISTS idx_lb_tower ON leaderboard(tower_floor DESC);
+CREATE INDEX IF NOT EXISTS idx_lb_biomes ON leaderboard(cleared_biomes DESC);

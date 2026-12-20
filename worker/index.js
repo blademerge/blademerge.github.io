@@ -736,6 +736,129 @@ export default {
       }
     }
 
+    if (path === "/api/leaderboard/submit") {
+      if (method === "OPTIONS") return new Response(null, { status: 204, headers: OPEN_CORS });
+      if (method !== "POST") return jsonRes({ success: false, error: "Method not allowed" }, 405, OPEN_CORS);
+      if (!env || !env.DB) {
+        return jsonRes({ success: false, error: "Veritabanı bağlantısı (DB) yapılandırılmamış." }, 500, OPEN_CORS);
+      }
+      if (await isRateLimited(env, request, "lb_submit", 20, 600)) {
+        return jsonRes({ success: false, error: "Çok sık sıralama güncellemesi." }, 429, OPEN_CORS);
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonRes({ success: false, error: "Geçersiz JSON isteği." }, 400, OPEN_CORS);
+      }
+
+      const playerId = typeof body?.player_id === "string" ? body.player_id.trim().toUpperCase() : "";
+      if (!TESTER_CODE_RE.test(playerId)) {
+        return jsonRes({ success: false, error: "Geçersiz oyuncu kodu." }, 400, OPEN_CORS);
+      }
+
+      const rawNick = typeof body?.nickname === "string" ? body.nickname : "";
+      const cleanNick = rawNick.replace(/[\u0000-\u001F\u007F<>]/g, "").trim().slice(0, 18) || "Şövalye";
+      const powerScore = Math.max(0, Math.min(50000000, Math.floor(Number(body?.power_score ?? 0) || 0)));
+      const towerFloor = Math.max(0, Math.min(500, Math.floor(Number(body?.tower_floor ?? 0) || 0)));
+      const clearedBiomes = Math.max(0, Math.min(54, Math.floor(Number(body?.cleared_biomes ?? 0) || 0)));
+      const prestigeCount = Math.max(0, Math.min(100, Math.floor(Number(body?.prestige_count ?? 0) || 0)));
+      const heroLevel = Math.max(1, Math.min(500, Math.floor(Number(body?.hero_level ?? 1) || 1)));
+      const petId = typeof body?.pet_id === "string" ? body.pet_id.trim().replace(/[^a-z0-9_]/g, "").slice(0, 32) : "";
+      const isFounder = Number(body?.is_founder ?? 0) ? 1 : 0;
+
+      try {
+        await env.DB.prepare(
+          `INSERT INTO leaderboard (player_id, nickname, power_score, tower_floor, cleared_biomes, prestige_count, hero_level, pet_id, is_founder, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+           ON CONFLICT(player_id) DO UPDATE SET
+             nickname = excluded.nickname,
+             power_score = excluded.power_score,
+             tower_floor = MAX(leaderboard.tower_floor, excluded.tower_floor),
+             cleared_biomes = MAX(leaderboard.cleared_biomes, excluded.cleared_biomes),
+             prestige_count = MAX(leaderboard.prestige_count, excluded.prestige_count),
+             hero_level = excluded.hero_level,
+             pet_id = excluded.pet_id,
+             is_founder = MAX(leaderboard.is_founder, excluded.is_founder),
+             updated_at = datetime('now')`
+        )
+          .bind(playerId, cleanNick, powerScore, towerFloor, clearedBiomes, prestigeCount, heroLevel, petId, isFounder)
+          .run();
+        return jsonRes({ success: true }, 200, OPEN_CORS);
+      } catch {
+        return jsonRes({ success: false, error: "Sıralama kaydedilemedi." }, 500, OPEN_CORS);
+      }
+    }
+
+    if (path === "/api/leaderboard") {
+      if (method === "OPTIONS") return new Response(null, { status: 204, headers: OPEN_CORS });
+      if (method !== "GET") return jsonRes({ success: false, error: "Method not allowed" }, 405, OPEN_CORS);
+      if (!env || !env.DB) {
+        return jsonRes({ success: false, error: "Veritabanı bağlantısı (DB) yapılandırılmamış." }, 500, OPEN_CORS);
+      }
+      if (await isRateLimited(env, request, "lb_get", 60, 600)) {
+        return jsonRes({ success: false, error: "Çok fazla sıralama isteği." }, 429, OPEN_CORS);
+      }
+
+      const sortParam = (url.searchParams.get("sort") || "power").trim().toLowerCase();
+      const SORT_COLUMNS = {
+        power: "power_score",
+        tower: "tower_floor",
+        biomes: "cleared_biomes",
+      };
+      const sortKey = SORT_COLUMNS[sortParam] ? sortParam : "power";
+      const sortCol = SORT_COLUMNS[sortKey];
+      const playerId = (url.searchParams.get("player_id") || "").trim().toUpperCase();
+
+      try {
+        const listRes = await env.DB.prepare(
+          `SELECT player_id, nickname, power_score, tower_floor, cleared_biomes, prestige_count, hero_level, pet_id, is_founder
+           FROM leaderboard
+           ORDER BY ${sortCol} DESC, power_score DESC
+           LIMIT 50`
+        ).all();
+
+        const entries = Array.isArray(listRes?.results) ? listRes.results : [];
+        const totalRow = await env.DB.prepare("SELECT COUNT(*) AS total FROM leaderboard").first();
+        const totalPlayers = Number(totalRow?.total ?? entries.length);
+
+        let myEntry = null;
+        let myRank = 0;
+        if (TESTER_CODE_RE.test(playerId)) {
+          myEntry = await env.DB.prepare(
+            "SELECT player_id, nickname, power_score, tower_floor, cleared_biomes, prestige_count, hero_level, pet_id, is_founder FROM leaderboard WHERE player_id = ?"
+          )
+            .bind(playerId)
+            .first();
+          if (myEntry) {
+            const myVal = Number(myEntry[sortCol] ?? 0);
+            const rankRow = await env.DB.prepare(
+              `SELECT COUNT(*) + 1 AS rank FROM leaderboard WHERE ${sortCol} > ?`
+            )
+              .bind(myVal)
+              .first();
+            myRank = Number(rankRow?.rank ?? 1);
+          }
+        }
+
+        return jsonRes(
+          {
+            success: true,
+            sort: sortKey,
+            entries,
+            my_rank: myRank,
+            my_entry: myEntry,
+            total_players: totalPlayers,
+          },
+          200,
+          OPEN_CORS
+        );
+      } catch {
+        return jsonRes({ success: false, error: "Sıralama yüklenemedi." }, 500, OPEN_CORS);
+      }
+    }
+
     return jsonRes({ error: "Not found" }, 404, OPEN_CORS);
   },
 };
