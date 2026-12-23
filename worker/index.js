@@ -10,7 +10,21 @@ const REQUIRED_CALENDAR_DAYS = 14;
 const REQUIRED_ACTIVE_DAYS = 8;
 const REQUIRED_MERGES = 15;
 const TESTER_CODE_RE = /^BM-[A-Z0-9]{4,8}$/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_RE = /^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]{2,}$/;
+const BLOCKED_NICK_TERMS = [
+  "fuck", "shit", "bitch", "asshole", "nigger", "faggot", "cunt", "dick", "pussy",
+  "orospu", "siktir", "yarak", "yarrak", "amcik", "amk", "piç", "göt", "ibne", "kahpe", "pezevenk"
+];
+
+function sanitizeNickname(raw) {
+  const cleaned = String(raw || "").replace(/[\u0000-\u001F\u007F<>]/g, "").trim().slice(0, 18);
+  if (!cleaned) return "Şövalye";
+  const low = cleaned.toLowerCase();
+  for (const bad of BLOCKED_NICK_TERMS) {
+    if (low.includes(bad)) return "Şövalye";
+  }
+  return cleaned;
+}
 
 function isAllowedOrigin(origin) {
   if (!origin) return false;
@@ -544,13 +558,11 @@ export default {
           .bind(email, testerCode)
           .run();
 
-        const reg = await env.DB.prepare("SELECT id FROM registrations WHERE email = ?").bind(email).first();
         return jsonRes(
           {
             success: true,
             linked: true,
             tester_code: testerCode,
-            early_access_matched: Boolean(reg),
           },
           200,
           OPEN_CORS
@@ -612,8 +624,24 @@ export default {
           .bind(testerCode)
           .first();
         if (!row) return jsonRes({ success: false, error: "Tester kodu bulunamadı." }, 404, OPEN_CORS);
-        if (Number(row.reward_claimed ?? 0) === 1) {
-          return jsonRes({ success: false, error: "Bu Kurucu Tester ödülü zaten teslim alındı." }, 409, OPEN_CORS);
+        if (Number(row.reward_claimed ?? 0) === 1 && Number(row.is_completed ?? 0) === 1) {
+          return jsonRes(
+            {
+              success: true,
+              reward_claimed: true,
+              already_claimed_on_server: true,
+              rewards: {
+                gems: 1000,
+                gold: 500,
+                chests: 5,
+                adTickets: 5,
+                legendaryWeaponLevel: 5,
+                founderTesterBadge: true,
+              },
+            },
+            200,
+            OPEN_CORS
+          );
         }
         return jsonRes({ success: false, error: "14 günlük Kurucu Tester şartları henüz tamamlanmadı." }, 403, OPEN_CORS);
       } catch {
@@ -759,7 +787,7 @@ export default {
       }
 
       const rawNick = typeof body?.nickname === "string" ? body.nickname : "";
-      const cleanNick = rawNick.replace(/[\u0000-\u001F\u007F<>]/g, "").trim().slice(0, 18) || "Şövalye";
+      const cleanNick = sanitizeNickname(rawNick);
       const powerScore = Math.max(0, Math.min(50000000, Math.floor(Number(body?.power_score ?? 0) || 0)));
       const towerFloor = Math.max(0, Math.min(500, Math.floor(Number(body?.tower_floor ?? 0) || 0)));
       const clearedBiomes = Math.max(0, Math.min(54, Math.floor(Number(body?.cleared_biomes ?? 0) || 0)));
@@ -774,11 +802,11 @@ export default {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
            ON CONFLICT(player_id) DO UPDATE SET
              nickname = excluded.nickname,
-             power_score = excluded.power_score,
+             power_score = MAX(leaderboard.power_score, excluded.power_score),
              tower_floor = MAX(leaderboard.tower_floor, excluded.tower_floor),
              cleared_biomes = MAX(leaderboard.cleared_biomes, excluded.cleared_biomes),
              prestige_count = MAX(leaderboard.prestige_count, excluded.prestige_count),
-             hero_level = excluded.hero_level,
+             hero_level = MAX(leaderboard.hero_level, excluded.hero_level),
              pet_id = excluded.pet_id,
              is_founder = MAX(leaderboard.is_founder, excluded.is_founder),
              updated_at = datetime('now')`
@@ -819,26 +847,49 @@ export default {
            LIMIT 50`
         ).all();
 
-        const entries = Array.isArray(listRes?.results) ? listRes.results : [];
+        const rawEntries = Array.isArray(listRes?.results) ? listRes.results : [];
+        const entries = rawEntries.map((r) => ({
+          nickname: r.nickname,
+          power_score: r.power_score,
+          tower_floor: r.tower_floor,
+          cleared_biomes: r.cleared_biomes,
+          prestige_count: r.prestige_count,
+          hero_level: r.hero_level,
+          pet_id: r.pet_id,
+          is_founder: r.is_founder,
+          is_me: Boolean(playerId && r.player_id === playerId),
+        }));
         const totalRow = await env.DB.prepare("SELECT COUNT(*) AS total FROM leaderboard").first();
         const totalPlayers = Number(totalRow?.total ?? entries.length);
 
         let myEntry = null;
         let myRank = 0;
         if (TESTER_CODE_RE.test(playerId)) {
-          myEntry = await env.DB.prepare(
+          const myRow = await env.DB.prepare(
             "SELECT player_id, nickname, power_score, tower_floor, cleared_biomes, prestige_count, hero_level, pet_id, is_founder FROM leaderboard WHERE player_id = ?"
           )
             .bind(playerId)
             .first();
-          if (myEntry) {
-            const myVal = Number(myEntry[sortCol] ?? 0);
+          if (myRow) {
+            const myVal = Number(myRow[sortCol] ?? 0);
+            const myPower = Number(myRow.power_score ?? 0);
             const rankRow = await env.DB.prepare(
-              `SELECT COUNT(*) + 1 AS rank FROM leaderboard WHERE ${sortCol} > ?`
+              `SELECT COUNT(*) + 1 AS rank FROM leaderboard WHERE ${sortCol} > ? OR (${sortCol} = ? AND power_score > ?)`
             )
-              .bind(myVal)
+              .bind(myVal, myVal, myPower)
               .first();
             myRank = Number(rankRow?.rank ?? 1);
+            myEntry = {
+              nickname: myRow.nickname,
+              power_score: myRow.power_score,
+              tower_floor: myRow.tower_floor,
+              cleared_biomes: myRow.cleared_biomes,
+              prestige_count: myRow.prestige_count,
+              hero_level: myRow.hero_level,
+              pet_id: myRow.pet_id,
+              is_founder: myRow.is_founder,
+              is_me: true,
+            };
           }
         }
 

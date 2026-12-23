@@ -44,11 +44,17 @@
     <h2>🇹🇷 Türkçe Gizlilik Politikası</h2>
     <p><strong>BladeMerge: Kingdom Raid</strong> oyununu oynadığınız için teşekkür ederiz. Bu Gizlilik Politikası, oyunumuzun hangi verileri nasıl işlediğini açıklar.</p>
 
-    <h3>1. Yerel Kayıt Verileri (<code>user://save_data.json</code>)</h3>
+    <h3>1. Yerel Kayıt ve Çevrimiçi Özellikler (Cloudflare Workers &amp; D1)</h3>
     <ul>
-      <li>İlerleme verileriniz (seviye, ekipman, altın, rün taşı, ayarlar, satın alma durumu ve isteğe bağlı yedek kodları) yalnızca cihazınızda yerel olarak <code>user://save_data.json</code> (ve aktif sefer için <code>user://active_run.json</code>) dosyasında saklanır.</li>
-      <li>Geliştirici sunucularına kişisel hesap, isim, telefon numarası veya konum verisi yüklenmez.</li>
-      <li>Dilerseniz <strong>Ayarlar -&gt; Kayıt Yedekleme &amp; Veri -&gt; Tüm Kaydı Sıfırla</strong> adımlarından tüm yerel verilerinizi cihazınızdan kalıcı olarak silebilirsiniz.</li>
+      <li>İlerleme verileriniz (seviye, ekipman, altın, rün taşı, ayarlar, satın alma durumu ve isteğe bağlı yedek kodları) cihazınızda yerel olarak <code>user://save_data.json</code> (ve aktif sefer için <code>user://active_run.json</code>) dosyasında saklanır.</li>
+      <li><strong>İsteğe Bağlı Çevrimiçi Hizmetler:</strong> Uygulama, Cloudflare Workers / D1 altyapısı üzerinden şu sınırlı verileri işleyebilir:
+        <ul>
+          <li><em>Genel Sıralama (Leaderboard):</em> Cihaza özel anonim <code>BM-XXXXXX</code> oyuncu kodu, kullanıcının belirlediği herkese açık takma ad, savaş gücü, kule katı, temizlenen bölge ve doğuş sayısı. (Gizli <code>BM-XXXXXX</code> kodu diğer oyuncularla paylaşılmaz.)</li>
+          <li><em>Kapalı Beta Takibi &amp; Geri Bildirim:</em> 14 günlük kapalı test süresince anonim tester kodu, aktif gün/birleştirme sayıları; isteğe bağlı gönderilen hata/öneri mesajları ile temel cihaz modeli ve uygulama sürümü.</li>
+          <li><em>Güvenlik (Rate Limiting):</em> İstismarı önlemek için IP adresi tek yönlü SHA-256 özeti (hash) olarak geçici hız sınırı amacıyla işlenebilir.</li>
+        </ul>
+      </li>
+      <li><strong>Ayarlar -&gt; Kayıt Yedekleme &amp; Veri -&gt; Tüm Kaydı Sıfırla</strong> adımları yerel oyun verilerinizi cihazınızdan siler. Sunucudaki sıralama, tester veya geri bildirim kayıtlarınızın kalıcı olarak silinmesini <a href="mailto:mhmtkara1461@gmail.com">mhmtkara1461@gmail.com</a> adresinden talep edebilirsiniz.</li>
     </ul>
 
     <h3>2. Reklamlar ve Google AdMob (Reklam Kimliği)</h3>
@@ -84,11 +90,17 @@
     <h2>🇬🇧 English Privacy Policy</h2>
     <p>Thank you for playing <strong>BladeMerge: Kingdom Raid</strong>. This Privacy Policy explains how data is handled in our game.</p>
 
-    <h3>1. Local Save Data (<code>user://save_data.json</code>)</h3>
+    <h3>1. Local Save Data &amp; Online Features (Cloudflare Workers &amp; D1)</h3>
     <ul>
       <li>Your game progress (levels, gear, gold, rune stones, settings, entitlement flags, and optional export codes) is stored locally on your device in <code>user://save_data.json</code> (and <code>user://active_run.json</code> for mid-run checkpoints).</li>
-      <li>We do not operate personal account servers or collect your name, phone number, or precise location.</li>
-      <li>You can permanently erase all local game data on your device at any time via <strong>Settings -&gt; Save Backup &amp; Data -&gt; Reset All Save Data</strong>.</li>
+      <li><strong>Online Features:</strong> Using Cloudflare Workers / D1, the app may process the following limited data:
+        <ul>
+          <li><em>Global Leaderboard:</em> An anonymous device player code (<code>BM-XXXXXX</code>), your user-chosen public nickname, power score, tower floor, cleared realms, and prestige count. (Your private <code>BM-XXXXXX</code> code is never exposed to other players.)</li>
+          <li><em>Closed Beta Tracker &amp; Feedback:</em> During closed testing, anonymous tester code and active day/merge counts; voluntarily submitted bug/feedback messages along with app version and basic device model.</li>
+          <li><em>Security (Rate Limiting):</em> IP addresses may be temporarily processed as one-way SHA-256 hashes solely to prevent abuse.</li>
+        </ul>
+      </li>
+      <li><strong>Settings -&gt; Save Backup &amp; Data -&gt; Reset All Save Data</strong> erases local game data on your device. You may request permanent deletion of any server-side leaderboard, tester, or feedback records by emailing <a href="mailto:mhmtkara1461@gmail.com">mhmtkara1461@gmail.com</a>.</li>
     </ul>
 
     <h3>2. Advertising &amp; Google AdMob (Advertising ID)</h3>

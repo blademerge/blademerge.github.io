@@ -649,7 +649,12 @@
 
           generatedCodeEl.textContent = data.code;
           if (data.emailSent) {
-            emailNoticeTitle.innerHTML = "✅ Kodun <strong>" + email + "</strong> adresine gönderildi.";
+            emailNoticeTitle.textContent = "";
+            emailNoticeTitle.appendChild(document.createTextNode("✅ Kodun "));
+            const strongEl = document.createElement("strong");
+            strongEl.textContent = email;
+            emailNoticeTitle.appendChild(strongEl);
+            emailNoticeTitle.appendChild(document.createTextNode(" adresine gönderildi."));
             emailNoticeWarn.textContent = "⚠️ Mail gelen kutusunda yoksa Spam / Gereksiz klasörünü kontrol et ve kodu kopyala.";
           } else {
             emailNoticeTitle.textContent = "ℹ️ E-posta gönderilemedi — lütfen aşağıdaki kodu şimdi kopyalayıp sakla.";
